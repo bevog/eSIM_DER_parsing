@@ -1,0 +1,701 @@
+=== Detailed eSIM Profile Report ===
+
+[ 0] value1 ProfileElement ::= PE-Header : {
+major-version 2,
+minor-version 3,
+profileType "GSMA Generic eUICC Test Profile",
+iccid '89000123456789012341'H, -- 89000123456789012341
+  eUICC-Mandatory-services { usim, isim, csim, usim-test-algorithm, get-identity, profile-a-x25519, profile-b-p256 },
+  eUICC-Mandatory-GFSTEList {
+    { 2 23 143 1 2 1 },
+    { 2 23 143 1 2 3 },
+    { 2 23 143 1 2 4 },
+    { 2 23 143 1 2 5 },
+    { 2 23 143 1 2 7 },
+    { 2 23 143 1 2 8 },
+    { 2 23 143 1 2 9 },
+    { 2 23 143 1 2 10 },
+    { 2 23 143 1 2 11 },
+    { 2 23 143 1 2 13 },
+    { 2 23 143 1 2 14 }
+  }
+}
+[ 1] value2 ProfileElement ::= PE-MF : {
+templateID { 2 23 143 1 2 1 },
+  ef-pl {
+    fileDescriptor : {
+      fileID '2F05'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+  ef-iccid {
+    fileDescriptor : {
+      fileID '2FE2'H,
+      fileDescriptor '4121'H, -- 4121
+      shortEFID '10'H,
+    },
+    fillFileContent : '98001032547698103214'H -- 89000123456789012341,
+  },
+  ef-dir {
+    fileDescriptor : {
+      fileID '2F00'H,
+      fileDescriptor '42210021'H, -- 42210021
+    },
+    fillFileContent : '61144F0CA0000000871002FF49FF058950045553494D'H -- AID: A0000000871002FF49FF0589 (USIM), Label: USIM,
+    fillFileOffset : 11, fillFileContent : '61144F0CA0000000871004FF49FF058950044953494D'H -- AID: A0000000871004FF49FF0589 (ISIM), Label: ISIM,
+    fillFileOffset : 11, fillFileContent : '61184F10A0000003431002F310FFFF89020000FF50044353494D'H -- AID: A0000003431002F310FFFF89020000FF (CSIM), Label: CSIM,
+  },
+  ef-arr {
+    fileDescriptor : {
+      fileID '2F06'H,
+      fileDescriptor '4221002E'H, -- 4221002e
+      shortEFID '30'H,
+    },
+    fillFileContent : '80015EA40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 24, fillFileContent : '800101900080015AA40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 19, fillFileContent : '8001019000800118A40683010A950108'H,
+    fillFileOffset : 30, fillFileContent : '8001019000800102A4068301019501088401D4A40683010A950108800158A40683010A950108'H,
+    fillFileOffset : 8, fillFileContent : '800103A406830101950108800118A406830181950108800140A40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 2, fillFileContent : '800101A406830101950108800102A406830181950108800158A40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 2, fillFileContent : '800103A406830101950108800158A40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 13, fillFileContent : '800101A40683010195010880015AA40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 13, fillFileContent : '800101A406830101950108800152A40683010A950108'H,
+    fillFileOffset : 24, fillFileContent : '800101A40683010195010880015AA40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 13, fillFileContent : '800103A4068301019501088401D4A40683010A950108800158A40683010A950108'H,
+    fillFileOffset : 13, fillFileContent : '800101A406830101950108800102A40683010A950108'H,
+    fillFileOffset : 24, fillFileContent : '800101A406830101950108800102A4068301819501088401D4A40683010A950108800158A40683010A950108'H,
+    fillFileOffset : 2, fillFileContent : '8001039000800158A40683010A9501088401D4A40683010A950108'H,
+  },
+  ef-umpc {
+    fileDescriptor : {
+      fileID '2F08'H,
+      fileDescriptor '4121'H, -- 4121
+      shortEFID '40'H,
+    },
+    fillFileContent : '3C3C000000'H,
+  },
+}
+[ 2] value3 ProfileElement ::= PE-PUKCODES : {
+  {
+keyReference puk1,
+pukValue '3131313131313131'H, -- 11111111
+maxNumOfAttemps-retryNumLeft 170
+  },
+  {
+keyReference puk2,
+pukValue '3232323232323232'H, -- 22222222
+maxNumOfAttemps-retryNumLeft 170
+  },
+}
+[ 3] value4 ProfileElement ::= PE-PINCODES : {
+  pinCodes pinconfig : {
+    {
+keyReference pin1,
+pinValue '30303030FFFFFFFF'H, -- 0000
+unblockingPINReference puk1,
+pinAttributes 6,
+maxNumOfAttemps-retryNumLeft 51
+    },
+    {
+keyReference adm1,
+pinValue '3535353535353535'H, -- 55555555
+pinAttributes 3,
+maxNumOfAttemps-retryNumLeft 170
+    },
+    {
+keyReference adm2,
+pinValue '3636363636363636'H, -- 66666666
+pinAttributes 3,
+maxNumOfAttemps-retryNumLeft 170
+    },
+  }
+}
+[ 4] value5 ProfileElement ::= PE-TELECOM : {
+  ef-arr {
+    fileDescriptor : {
+      fileID '6F06'H,
+      fileDescriptor '42210014'H, -- 42210014
+      shortEFID 'B8'H,
+    },
+    fillFileContent : 'FF'H,
+  },
+  ef-sume {
+    fileDescriptor : {
+      fileID '6F54'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+  ef-psismsc {
+    fileDescriptor : {
+      fileID '6FE5'H,
+      fileDescriptor '42210016'H, -- 42210016
+    },
+    fillFileContent : '801474656C3A2B313132323333343435353636373738'H,
+  },
+}
+[ 5] value6 ProfileElement ::= PE-PINCODES : {
+  pinCodes pinconfig : {
+    {
+keyReference pin2,
+pinValue '39393939FFFFFFFF'H, -- 9999
+unblockingPINReference puk2,
+pinAttributes 3,
+maxNumOfAttemps-retryNumLeft 51
+    },
+  }
+}
+[ 6] value7 ProfileElement ::= PE-GENERICFILEMANAGEMENT : {
+  {
+    filePath : ''H,
+    createFCP : {
+      fileID '2FFB'H,
+      fileDescriptor '4221007C'H, -- 4221007c
+    },
+    filePath : '7F10'H,
+    createFCP : {
+      fileID '6F44'H,
+      fileDescriptor '4621001A'H, -- 4621001a
+    },
+    filePath : '7F105F3A'H,
+    createFCP : {
+      fileID '4F09'H,
+      fileDescriptor '42210002'H, -- 42210002
+    },
+    createFCP : {
+      fileID '4F11'H,
+      fileDescriptor '42210011'H, -- 42210011
+    },
+    createFCP : {
+      fileID '4F12'H,
+      fileDescriptor '4221000D'H, -- 4221000d
+    },
+    createFCP : {
+      fileID '4F13'H,
+      fileDescriptor '42210011'H, -- 42210011
+    },
+    createFCP : {
+      fileID '4F14'H,
+      fileDescriptor '42210028'H, -- 42210028
+    },
+    createFCP : {
+      fileID '4F15'H,
+      fileDescriptor '42210003'H, -- 42210003
+    },
+    createFCP : {
+      fileID '4F16'H,
+      fileDescriptor '42210002'H, -- 42210002
+    },
+    fillFileContent : '0001'H,
+    fillFileContent : '0002'H,
+    fillFileContent : '0000'H,
+    fillFileContent : '0000'H,
+    fillFileContent : '0000'H,
+    fillFileContent : '0000'H,
+    fillFileContent : '0000'H,
+    fillFileContent : '0000'H,
+    fillFileContent : '0000'H,
+    fillFileContent : '0000'H,
+    createFCP : {
+      fileID '4F19'H,
+      fileDescriptor '42210014'H, -- 42210014
+    },
+    createFCP : {
+      fileID '4F3A'H,
+      fileDescriptor '4221001C'H, -- 4221001c
+    },
+    fillFileContent : '546573746E722E31FFFFFFFFFFFF069194982143F1FFFFFFFFFFFFFF546573746E722E32FFFFFFFFFFFF069194982143F2'H,
+    createFCP : {
+      fileID '4F3D'H,
+      fileDescriptor '4221000F'H, -- 4221000f
+    },
+    createFCP : {
+      fileID '4F4B'H,
+      fileDescriptor '4221000A'H, -- 4221000a
+    },
+    createFCP : {
+      fileID '4F4C'H,
+      fileDescriptor '4221000A'H, -- 4221000a
+    },
+    createFCP : {
+      fileID '4F4D'H,
+      fileDescriptor '42210014'H, -- 42210014
+    },
+    createFCP : {
+      fileID '4F51'H,
+      fileDescriptor '42210028'H, -- 42210028
+    },
+    filePath : '7F10'H,
+    createFCP : {
+      fileID '5F3E'H,
+      fileDescriptor '7821'H, -- 7821
+    },
+    filePath : '7F105F3E'H,
+    createFCP : {
+      fileID '4F01'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '0700'H,
+    createFCP : {
+      fileID '4F02'H,
+      fileDescriptor '7921'H, -- 7921
+    },
+    createFCP : {
+      fileID '4F03'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '4F04'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    filePath : ''H,
+    createFCP : {
+      fileID '7F66'H,
+      fileDescriptor '7821'H, -- 7821
+    },
+    filePath : '7F66'H,
+    createFCP : {
+      fileID '5F40'H,
+      fileDescriptor '7821'H, -- 7821
+    },
+    filePath : '7F665F40'H,
+    createFCP : {
+      fileID '4F40'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '00'H,
+    createFCP : {
+      fileID '4F41'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '06013C1E3C1E0000000000000000000000000000000000000000000000000000'H,
+    createFCP : {
+      fileID '4F42'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '4F43'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '4F44'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '00'H,
+    filePath : ''H,
+    createFCP : {
+      fileID '7F26'H,
+      fileDescriptor '7821'H, -- 7821
+    },
+    filePath : '7F26'H,
+    createFCP : {
+      fileID '6FAB'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+}
+[ 7] value8 ProfileElement ::= PE-USIM : {
+  ef-imsi {
+    fileDescriptor : {
+      fileID '6F07'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '080910101032547698'H -- 001010123456789,
+  },
+  ef-arr {
+    fileDescriptor : {
+      fileID '6F06'H,
+      fileDescriptor '42210036'H, -- 42210036
+    },
+    fillFileContent : '800101A406830101950108800102A406830181950108800158A40683010A950108'H,
+    fillFileOffset : 21, fillFileContent : '800103A406830101950108800158A40683010A950108'H,
+    fillFileOffset : 32, fillFileContent : '800101A40683010195010880015AA40683010A950108'H,
+    fillFileOffset : 32, fillFileContent : '800101A40683010195010880015AA40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 21, fillFileContent : '8001019000800102A4068301019501088401D4A40683010A950108800158A40683010A950108'H,
+    fillFileOffset : 16, fillFileContent : '800103A4068301019501088401D4A40683010A950108800158A40683010A950108'H,
+    fillFileOffset : 21, fillFileContent : '800101900080015AA40683010A950108'H,
+    fillFileOffset : 38, fillFileContent : '800101900080015AA40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 27, fillFileContent : '800101A406830101950108800102A4068301819501088401D4A40683010A950108800158A40683010A950108'H,
+    fillFileOffset : 10, fillFileContent : '800101A40683010195010880011AA40683010A950108'H,
+    fillFileOffset : 32, fillFileContent : '800101A406830101950108800158A40683010A950108840132A406830101950108800102A010A406830101950108A406830181950108'H,
+    fillFileContent : '800103A40683010A950108'H,
+    fillFileOffset : 43, fillFileContent : '80015EA40683010A9501088401D4A40683010A950108'H,
+    fillFileOffset : 32, fillFileContent : '80010390008401D4A40683010A950108800158A40683010A950108'H,
+    fillFileOffset : 27, fillFileContent : '80015FA40683010A9501088401D4A40683010A950108'H,
+  },
+  ef-keys {
+    fileDescriptor : {
+      fileID '6F08'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+  ef-ust {
+    fileDescriptor : {
+      fileID '6F38'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '9EFFBF1DFF3E0083410310010400403E39'H -- Enabled: #2: FDN (Fixed Dialling Numbers), #3: Extension 2, #4: SDN (Service Dialling Numbers), #5: Extension 3, #8: Outgoing Call Information (OCI and OCT), #9: Incoming Call Information (ICI and ICT), #10: SMS (Short Message Storage), #11: SMSR (Short Message Status Reports), #12: SMSP (SMS Parameters), #13: AoC (Advice of Charge), #14: CCP (Capability Configuration Parameters 2), #15: CB (Cell Broadcast Message Identifier), #16: CBMIR (Cell Broadcast Message Identifier Ranges), #17: GSS (Group Identifier Level 1), #18: GSS (Group Identifier Level 2), #19: SPN (Service Provider Name), #20: PLMN selector with Access Technology, #21: MSISDN, #22: Image (IMG), #24: Enhanced Multi-Level Precedence and Pre-emption Service, #25: Automatic Answer for eMLPP, #27: GSM Access, #28: Data download via SMS-PP, #29: Data download via SMS-CB, #33: shall be set to 1, #34: Enabled Services Table, #35: APN Control List (ACL), #36: Depersonalisation Control Keys, #37: Co-operative Network List, #38: GSM Security Context, #39: CPBCCH Information, #40: Investigation Scan, #42: Operator controlled PLMN selector with Access Technology, #43: HPLMN selector with Access Technology, #44: Extension 5, #45: PLMN Network Name, #46: Operator PLMN List, #57: Pseudonym, #58: IWLAN User PLMN selection, #64: VBS security, #65: WLAN Reauthentication Identity, #71: Additional TERMINAL PROFILE after UICC activation, #73: Last RPLMN Selection Indication, #74: OMA BCAST Smart Card Profile, #85: USAT Application Pairing, #89: ePDG configuration, #99: SIM file access via HTTP/TLS, #119: 5G ProSe, #122: 5G ProSe Layer-2 UE-to-UE Relay, #123: 5G ProSe Layer-3 UE-to-UE Relay, #124: WLAN offloading support, #125: EAB Configuration, #126: HPLMN Direct Access, #129: Unknown, #132: Unknown, #133: Unknown, #134: Unknown,
+  },
+  ef-spn {
+    fileDescriptor : {
+      fileID '6F46'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+  ef-est {
+    fileDescriptor : {
+      fileID '6F56'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '00'H,
+  },
+  ef-acc {
+    fileDescriptor : {
+      fileID '6F78'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '0001'H,
+  },
+  ef-ad {
+    fileDescriptor : {
+      fileID '6FAD'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '80000002'H -- Mode: Cell Test, MNC Len: 2,
+  },
+}
+[ 8] value9 ProfileElement ::= PE-OPT-USIM : {
+  ef-li {
+    fileDescriptor : {
+      fileID '6F05'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+  ef-msisdn {
+    fileDescriptor : {
+      fileID '6F40'H,
+      fileDescriptor '42210027'H, -- 42210027
+    },
+  },
+  ef-ext2 {
+    fileDescriptor : {
+      fileID '6F4B'H,
+      fileDescriptor '4221000D'H, -- 4221000d
+    },
+  },
+  ef-plmnwact {
+    fileDescriptor : {
+      fileID '6F60'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : 'FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000'H,
+  },
+  ef-hplmnwact {
+    fileDescriptor : {
+      fileID '6F62'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : 'FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000FFFFFF0000'H,
+  },
+}
+[ 9] value10 ProfileElement ::= PE-PINCODES : {
+  pinCodes pinconfig : {
+    {
+keyReference pin2,
+pinValue '39393939FFFFFFFF'H, -- 9999
+unblockingPINReference puk2,
+pinAttributes 3,
+maxNumOfAttemps-retryNumLeft 51
+    },
+  }
+}
+[10] value11 ProfileElement ::= PE-AKAPARAMETER : {
+  algoConfiguration algoParameter : {
+    algorithmID USIM Test,
+key '000102030405060708090A0B0C0D0E0F'H,
+opc '00000000000000000000000000000000'H,
+  },
+sqnOptions '02'H
+}
+[11] value12 ProfileElement ::= PE-GSM-ACCESS : {
+  ef-kc {
+    fileDescriptor : {
+      fileID '4F20'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileOffset : 8, fillFileContent : '07'H,
+  },
+  ef-kcgprs {
+    fileDescriptor : {
+      fileID '4F52'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileOffset : 8, fillFileContent : '07'H,
+  },
+}
+[12] value13 ProfileElement ::= PE-DF-5GS : {
+  ef-5gs3gpploci {
+    fileDescriptor : {
+      fileID '4F01'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileOffset : 13, fillFileContent : '42F61800000001'H,
+  },
+  ef-5gs3gppnsc {
+    fileDescriptor : {
+      fileID '4F03'H,
+      fileDescriptor '42210039'H, -- 42210039
+    },
+  },
+}
+[13] value14 ProfileElement ::= PE-DF-SAIP : {
+  ef-suci-calc-info-usim {
+    fileDescriptor : {
+      fileID '4F01'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+}
+[14] value15 ProfileElement ::= PE-CSIM : {
+  ef-imsi-m {
+    fileDescriptor : {
+      fileID '6F22'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '008D03CB11033480DE03'H,
+  },
+  ef-imsi-t {
+    fileDescriptor : {
+      fileID '6F23'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '008D03CB11033480DE03'H,
+  },
+}
+[15] value16 ProfileElement ::= PE-OPT-CSIM : {
+}
+[16] value17 ProfileElement ::= PE-PINCODES : {
+  pinCodes pinconfig : {
+    {
+keyReference pin2,
+pinValue '39393939FFFFFFFF'H, -- 9999
+unblockingPINReference puk2,
+pinAttributes 3,
+maxNumOfAttemps-retryNumLeft 51
+    },
+  }
+}
+[17] value18 ProfileElement ::= PE-CDMAPARAMETER : {
+  -- [Decoded data not yet supported for this element]
+}
+[18] value19 ProfileElement ::= PE-ISIM : {
+  ef-impi {
+    fileDescriptor : {
+      fileID '6F02'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '801D30303130313031323334353637383940746573742E336770702E636F6DFF'H,
+  },
+  ef-impu {
+    fileDescriptor : {
+      fileID '6F04'H,
+      fileDescriptor '42210040'H, -- 42210040
+    },
+    fillFileContent : '80357369703A30303130313031323334353637383940696D732E6D6E633030312E6D63633030312E336770706E6574776F726B2E6F7267'H,
+    fillFileOffset : 9, fillFileContent : '801E7369703A2B313132333435363738393040746573742E336770702E636F6D'H,
+    fillFileOffset : 32, fillFileContent : '80167369703A7573657240746573742E336770702E636F6D'H,
+  },
+  ef-domain {
+    fileDescriptor : {
+      fileID '6F03'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+  ef-ist {
+    fileDescriptor : {
+      fileID '6F07'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    fillFileContent : '01001000000000'H -- 0,
+  },
+}
+[19] value20 ProfileElement ::= PE-OPT-ISIM : {
+  ef-pcscf {
+    fileDescriptor : {
+      fileID '6F09'H,
+      fileDescriptor '42210020'H, -- 42210020
+    },
+    fillFileContent : 'FF'H,
+  },
+}
+[20] value21 ProfileElement ::= PE-PINCODES : {
+  pinCodes pinconfig : {
+    {
+keyReference pin2,
+pinValue '39393939FFFFFFFF'H, -- 9999
+unblockingPINReference puk2,
+pinAttributes 3,
+maxNumOfAttemps-retryNumLeft 51
+    },
+  }
+}
+[21] value22 ProfileElement ::= PE-AKAPARAMETER : {
+  algoConfiguration algoParameter : {
+    algorithmID USIM Test,
+key '000102030405060708090A0B0C0D0E0F'H,
+opc '00000000000000000000000000000000'H,
+  },
+sqnOptions '02'H
+}
+[22] value23 ProfileElement ::= PE-GENERICFILEMANAGEMENT : {
+  {
+    filePath : '7FD0'H,
+    createFCP : {
+      fileID '5F50'H,
+      fileDescriptor '7821'H, -- 7821
+    },
+    filePath : '7FD05F50'H,
+    createFCP : {
+      fileID '4F81'H,
+      fileDescriptor '4221003B'H, -- 4221003b
+    },
+    createFCP : {
+      fileID '4F82'H,
+      fileDescriptor '42210064'H, -- 42210064
+    },
+    createFCP : {
+      fileID '4F83'H,
+      fileDescriptor '42210064'H, -- 42210064
+    },
+    createFCP : {
+      fileID '4F84'H,
+      fileDescriptor '42210014'H, -- 42210014
+    },
+    createFCP : {
+      fileID '4F85'H,
+      fileDescriptor '42210014'H, -- 42210014
+    },
+    createFCP : {
+      fileID '4F86'H,
+      fileDescriptor '42210003'H, -- 42210003
+    },
+    filePath : '7FD0'H,
+    createFCP : {
+      fileID '7F66'H,
+      fileDescriptor '7821'H, -- 7821
+    },
+    filePath : '7FD07F66'H,
+    createFCP : {
+      fileID '5F40'H,
+      fileDescriptor '7821'H, -- 7821
+    },
+    filePath : '7FD05FC0'H,
+    createFCP : {
+      fileID '4F0B'H,
+      fileDescriptor '7921'H, -- 7921
+    },
+    filePath : '7FD0'H,
+    createFCP : {
+      fileID '6FFE'H,
+      fileDescriptor '7921'H, -- 7921
+    },
+    filePath : '7FB0'H,
+    createFCP : {
+      fileID '6FFE'H,
+      fileDescriptor '7921'H, -- 7921
+    },
+  },
+}
+[23] value24 ProfileElement ::= PE-GENERICFILEMANAGEMENT : {
+  {
+    filePath : '7F10'H,
+    createFCP : {
+      fileID '6F3A'H,
+      fileDescriptor '4221001C'H, -- 4221001c
+    },
+    createFCP : {
+      fileID '6F3B'H,
+      fileDescriptor '4221001C'H, -- 4221001c
+    },
+    createFCP : {
+      fileID '6F3C'H,
+      fileDescriptor '422100B0'H, -- 422100b0
+    },
+    createFCP : {
+      fileID '6F40'H,
+      fileDescriptor '42210027'H, -- 42210027
+    },
+    createFCP : {
+      fileID '6F42'H,
+      fileDescriptor '4221002A'H, -- 4221002a
+    },
+    createFCP : {
+      fileID '6F43'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '6F47'H,
+      fileDescriptor '4221001E'H, -- 4221001e
+    },
+    createFCP : {
+      fileID '6F49'H,
+      fileDescriptor '4221001C'H, -- 4221001c
+    },
+    createFCP : {
+      fileID '6F4A'H,
+      fileDescriptor '4221000D'H, -- 4221000d
+    },
+    createFCP : {
+      fileID '6F4B'H,
+      fileDescriptor '4221000D'H, -- 4221000d
+    },
+    createFCP : {
+      fileID '6F4C'H,
+      fileDescriptor '4221000D'H, -- 4221000d
+    },
+    filePath : '7FD07F665F40'H,
+    createFCP : {
+      fileID '4F40'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '4F41'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '4F42'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '4F43'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+    createFCP : {
+      fileID '4F44'H,
+      fileDescriptor '4121'H, -- 4121
+    },
+  },
+}
+[24] value25 ProfileElement ::= PE-SECURITYDOMAIN : {
+  instance {
+    instanceAID 'A000000151000000'H,
+  },
+}
+[25] value26 ProfileElement ::= PE-RFM : {
+instanceAID 'A00000055910100001'H,
+  tarList { 'B00120'H },
+}
+[26] value27 ProfileElement ::= PE-RFM : {
+instanceAID 'A00000055910100002'H,
+  tarList { 'B00140'H },
+}
+[27] value28 ProfileElement ::= PE-RFM : {
+instanceAID 'A00000055910100003'H,
+  tarList { 'B00141'H },
+}
+[28] value29 ProfileElement ::= PE-RFM : {
+instanceAID 'A00000055910100004'H,
+  tarList { 'B00142'H },
+}
+[29] value30 ProfileElement ::= PE-END : {}
+
+

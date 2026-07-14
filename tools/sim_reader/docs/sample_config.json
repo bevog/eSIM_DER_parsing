@@ -1,0 +1,55 @@
+{
+  "iccid": "98081731780100004038",
+  "msisdn": "+79498808909",
+  "imsi": "250880000000009",
+  "spn": "SUPER",
+  "mcc": "250",
+  "mnc": "88",
+  "operation_mode": "normal",
+  "languages": [
+    "en"
+  ],
+
+  "ki": "12726821F139D68B3402B741AE34EEC5",
+  "opc": "D9191B16FDD9DAAEF10E1DB06FB35C6B",
+
+  "acc": [ 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+  "hplmn_period": 30,
+  "hplmn": [
+    {"mcc": "250", "mnc": "88", "act": ["eutran", "utran", "gsm"]}
+  ],
+  "oplmn": [
+    {"mcc": "250", "mnc": "01", "act": ["eutran", "utran", "gsm"]},
+    {"mcc": "250", "mnc": "02", "act": ["eutran", "gsm"]}
+  ],
+  "plmn_sel": [
+    {"mcc": "250", "mnc": "01"},
+    {"mcc": "250", "mnc": "02"}
+  ],
+  "smsc": "+79498808999",
+  "isim": {
+    "impi": "250880000000009@ims.mnc088.mcc250.3gppnetwork.org",
+    "impu": [
+      "sip:250880000000009@ims.mnc088.mcc250.3gppnetwork.org",
+      "tel:+79498808909"
+    ],
+    "domain": "ims.mnc088.mcc250.3gppnetwork.org",
+    "pcscf": ["pcscf.ims.mnc088.mcc250.3gppnetwork.org"]
+  },
+  "services": {
+    "volte": true,
+    "vowifi": true,
+    "sms_over_ip": true,
+    "gsm_access": true,
+    "call_control": true,
+    "gba": false,
+    "5g_nas_config": false,
+    "5g_nssai": false,
+    "suci_calculation": false,
+    "isim_pcscf": true,
+    "isim_sms_over_ip": true,
+    "isim_voice_domain_pref": true,
+    "isim_gba": true,
+    "isim_http_digest": true
+  }
+}

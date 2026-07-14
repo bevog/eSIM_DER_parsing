@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>eSIM Profile Converter</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>eSIM Profile Converter</h1>
+        <p class="sub">Integrated SAIP engine · no Python · no external sim_reader</p>
+      </div>
+      <div class="badge" id="engineBadge">Engine: integrated</div>
+    </header>
+
+    <section class="card">
+      <h2>1. Conversion mode</h2>
+      <label class="opt"><input type="radio" name="mode" value="export" checked /> DER/PEM → Parsed export</label>
+      <label class="opt"><input type="radio" name="mode" value="compile" /> Text → DER (compile)</label>
+      <label class="opt"><input type="radio" name="mode" value="decode" /> Decode DER/PEM (summary / full dump)</label>
+      <p class="hint" id="modeHint"></p>
+    </section>
+
+    <section class="card" id="formatCard">
+      <h2>2. Output format</h2>
+      <label class="opt"><input type="radio" name="format" value="text" checked /> Text (.txt) — full ASN.1 Value Notation or summary</label>
+      <label class="opt"><input type="radio" name="format" value="json" /> JSON (.json) — full structured PE dump + ASN.1 text + summary</label>
+      <p class="hint">JSON is a complete document (not a tiny ICCID-only summary). It includes every profile element and the full ASN.1 text for cross-check with DER.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Files</h2>
+      <div class="row">
+        <label>Input path</label>
+        <input id="inputPath" type="text" placeholder="C:\path\to\profile.der | .pem | .rename2der | .txt" />
+      </div>
+      <div class="row file-row">
+        <input id="filePick" type="file"
+          accept=".der,.pem,.rename2der,.bin,.cer,.txt,.asn1,.asn,application/pkcs7-mime,application/x-x509-ca-cert,application/octet-stream,text/plain" />
+        <span class="hint">Supported binary inputs: <strong>DER</strong> (.der, .rename2der, .bin) and <strong>PEM</strong> (.pem, or base64 PEM body). Also ASN.1 text for compile.</span>
+      </div>
+      <div class="row">
+        <label>Output path</label>
+        <input id="outputPath" type="text" placeholder="Auto if empty" />
+      </div>
+      <label class="opt"><input type="checkbox" id="verbose" /> Verbose decode (text mode only)</label>
+      <label class="opt"><input type="checkbox" id="openAfter" checked /> Reveal output folder when done</label>
+    </section>
+
+    <section class="actions">
+      <button id="btnConvert" class="primary">Convert</button>
+      <button id="btnClear" class="ghost">Clear log</button>
+      <button id="btnOpenOut" class="ghost">Open output folder</button>
+    </section>
+
+    <section class="card log-card">
+      <h2>Log / preview</h2>
+      <pre id="log"></pre>
+    </section>
+
+    <footer>v2.0 · GSMA TS.48 / TCA eUICC Profile Package (SAIP)</footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

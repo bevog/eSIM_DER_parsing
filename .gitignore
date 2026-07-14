@@ -1,0 +1,45 @@
+# --- OS / IDE ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# --- Go ---
+*.exe~
+*.test
+*.out
+tools/sim_reader/sim_reader.exe
+tools/sim_reader/_probe_mod/
+
+# --- Converter build artifacts (keep dist/*.exe optional; ignore heavy intermediates) ---
+tools/profile_converter_gui/build/
+tools/profile_converter_gui/__pycache__/
+tools/profile_converter_gui/_verify/
+tools/profile_converter_gui/_check*
+tools/profile_converter_gui/*.spec
+tools/profile_converter_gui/dist/*.exe~
+# Uncomment to stop tracking the large binary and rebuild in CI instead:
+# tools/profile_converter_gui/dist/
+
+# --- Python / asn1Play ---
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+tools/asn1Play/.venv/
+tools/asn1Play/**/__pycache__/
+tools/asn1Play/asn1_play/**/__pycache__/
+*.egg-info/
+.eggs/
+dist/*.whl
+
+# --- Logs / temp ---
+*.log
+tools/out_*.txt
+
+tools/sim_reader/sim_reader.exe
+tools/sim_reader/_probe_mod/
+

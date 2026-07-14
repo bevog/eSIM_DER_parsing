@@ -1,0 +1,114 @@
+{
+  "_comment": "eSIM profile configuration with Java Card applet for authentication",
+  "_important": "For applet-based authentication, set 'use_applet_auth: true'. This will:",
+  "_important_1": "  1. Set algorithmID=3 (usim-test-algorithm) in AKA Parameter",
+  "_important_2": "  2. Enable 'usim-test-algorithm' flag in MandatoryServices",
+  "_important_3": "  3. Disable Milenage/TUAK flags in MandatoryServices",
+  "_important_4": "  4. The applet must be included in 'global_platform.applets.loads' with 'use_for_esim: true'",
+  
+  "iccid": "89701510780000006830",
+  "imsi": "250880000000003",
+  "spn": "eSIM Operator",
+  "mcc": "250",
+  "mnc": "88",
+
+  "pin1": "1234",
+  "puk1": "12345678",
+  "pin2": "5678",
+  "puk2": "87654321",
+  "adm1": "FFFFFFFF",
+
+  "profile_type": "operational",
+  "operation_mode": "normal",
+
+  "_comment_ki_opc": "Ki and OPc are still required - they will be loaded into the applet via ProcessData APDUs",
+  "ki": "00112233445566778899AABBCCDDEEFF",
+  "opc": "FFEEDDCCBBAA99887766554433221100",
+
+  "_comment_use_applet_auth": "CRITICAL: Set to true to delegate authentication to applet (algorithmID=3)",
+  "use_applet_auth": true,
+
+  "hplmn": [
+    {"mcc": "250", "mnc": "88", "act": ["eutran", "utran", "gsm", "nr"]}
+  ],
+  "oplmn": [
+    {"mcc": "250", "mnc": "01", "act": ["eutran", "nr"]},
+    {"mcc": "250", "mnc": "02", "act": ["eutran"]}
+  ],
+
+  "isim": {
+    "impi": "250880000000003@ims.mnc088.mcc250.3gppnetwork.org",
+    "impu": [
+      "sip:250880000000003@ims.mnc088.mcc250.3gppnetwork.org",
+      "tel:+79001234567"
+    ],
+    "domain": "ims.mnc088.mcc250.3gppnetwork.org",
+    "pcscf": ["pcscf.ims.mnc088.mcc250.3gppnetwork.org"]
+  },
+
+  "services": {
+    "volte": true,
+    "vowifi": true,
+    "sms_over_ip": true,
+    "gba": true,
+    "5g_nas_config": true,
+    "5g_nssai": true,
+    "suci_calculation": true,
+    "isim_pcscf": true,
+    "isim_voice_domain_pref": true
+  },
+
+  "global_platform": {
+    "sd_aid": "A000000151000000",
+    "security_level": "mac",
+    "scp": "scp03",
+    
+    "keysets": [
+      {
+        "name": "default",
+        "kvn": 1,
+        "scp": "scp03",
+        "keys": {
+          "enc": "404142434445464748494A4B4C4D4E4F",
+          "mac": "404142434445464748494A4B4C4D4E4F",
+          "dek": "404142434445464748494A4B4C4D4E4F"
+        }
+      }
+    ],
+    "default_keyset": "default",
+
+    "_comment_applets": "Applet configuration for authentication delegation",
+    "_comment_applets_1": "When 'use_applet_auth: true', the applet will handle AUTHENTICATE commands",
+    "_comment_applets_2": "The applet must support Milenage/TUAK authentication internally",
+    "applets": {
+      "loads": [
+        {
+          "_comment_cap": "Path to CAP file (will be converted to IJC format automatically)",
+          "cap_path": "milenage_usim_standalone.cap",
+          
+          "_comment_aids": "AIDs must match the applet's package, class, and instance",
+          "package_aid": "A00000008710020001",
+          "applet_aid": "A000000087100201",
+          "instance_aid": "A00000008710020101",
+          "sd_aid": "A000000151000000",
+          
+          "_comment_use_for_esim": "CRITICAL: Must be true for applet to be included in eSIM profile",
+          "use_for_esim": true,
+          
+          "_comment_personalization": "Keys will be loaded into applet via ProcessData APDUs during profile installation",
+          "personalization": {
+            "milenage_usim": {
+              "_comment_keys": "These keys MUST match the Ki/OPc in root config (used for AKA Parameter)",
+              "ki": "AA112233445566778899AABBCCDDEEFF",
+              "opc": "BBEEDDCCBBAA99887766554433221100",
+              "amf": "8000",
+              "sqn": "000000000000",
+              "imsi": "250880000000003"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
+
