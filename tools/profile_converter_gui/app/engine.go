@@ -201,10 +201,16 @@ func defaultOutPath(input, mode, format string) string {
 		if format == "json" {
 			return filepath.Join(dir, base+".json")
 		}
+		if format == "hexdump" {
+			return filepath.Join(dir, base+".hex")
+		}
 		return filepath.Join(dir, base+".txt")
 	case "decode":
 		if format == "json" {
 			return filepath.Join(dir, base+"_decode.json")
+		}
+		if format == "hexdump" {
+			return filepath.Join(dir, base+"_decode.hex")
 		}
 		return filepath.Join(dir, base+"_decode.txt")
 	default:
@@ -312,6 +318,19 @@ func convertProfile(input, output, mode, format string, verbose bool) ConvertRes
 		}
 		content = []byte(text)
 		preview = text
+	case format == "hexdump":
+		// for simplicity, just re-encode profile and format it:
+		derData, err := esim.EncodeProfile(p)
+		if err != nil {
+			return ConvertResult{OK: false, Message: "hexdump encode failed: " + err.Error(), Log: log.String()}
+		}
+		text := esim.FormatHexdump(derData)
+		content = []byte(text)
+		if len(text) > 4000 {
+			preview = text[:4000] + "\n… [truncated]"
+		} else {
+			preview = text
+		}
 	default:
 		return ConvertResult{OK: false, Message: fmt.Sprintf("unsupported mode/format: %s/%s", mode, format), Log: log.String()}
 	}
