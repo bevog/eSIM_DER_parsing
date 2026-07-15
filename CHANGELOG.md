@@ -16,6 +16,23 @@ Versioning for the converter tool: `MAJOR.MINOR.PATCH` (see `VERSION`).
 
 ---
 
+## [2.1.0] — 2026-07-14 / 2026-07-15
+
+### Added
+
+- **Standalone project** `F:\git_projects\eSIM_DER_parsing` (converter + engine + samples + EXE at repo root)
+- **TLV hex-dump export** (`-format tlv`) for FAE structure review
+  - Hierarchical BER-TLV dump (indent + tag + length + continuous value hex)
+  - Style aligned with TS.48 SAIP reference dumps (`a0 819f` / nested `80 01 02` …)
+  - Available in standalone EXE UI + CLI; dumps raw DER after PEM unwrap
+  - Default output name: `{base}_tlv.txt`
+
+### Fixed
+
+- `esim` tests: embed pattern for `testdata/variant3/*` so package tests build without missing `*.json`
+
+---
+
 ## [2.0.0] — 2026-07-14
 
 ### Added
