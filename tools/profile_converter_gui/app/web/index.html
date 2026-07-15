@@ -1,18 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>eSIM Profile Converter</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div class="app">
+  <div class="container">
     <header>
-      <div>
-        <h1>eSIM Profile Converter</h1>
-        <p class="sub">Integrated SAIP engine · no Python · no external sim_reader</p>
-      </div>
+      <h1>eSIM Profile Converter</h1>
       <div class="badge" id="engineBadge">Engine: integrated</div>
     </header>
 
@@ -28,6 +25,7 @@
       <h2>2. Output format</h2>
       <label class="opt"><input type="radio" name="format" value="text" checked /> Text (.txt) — full ASN.1 Value Notation or summary</label>
       <label class="opt"><input type="radio" name="format" value="json" /> JSON (.json) — full structured PE dump + ASN.1 text + summary</label>
+      <label class="opt"><input type="radio" name="format" value="hexdump" /> Hexdump (.hex) — structured hierarchical bytes</label>
       <p class="hint">JSON is a complete document (not a tiny ICCID-only summary). It includes every profile element and the full ASN.1 text for cross-check with DER.</p>
     </section>
 

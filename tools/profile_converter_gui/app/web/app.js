@@ -33,11 +33,15 @@
       export:
         format === "json"
           ? "DER or PEM → full JSON (summary + every PE + embedded ASN.1 Value Notation)"
+          : format === "hexdump"
+          ? "DER or PEM → structured hexdump (.hex)"
           : "DER or PEM → full ASN.1 Value Notation text (.txt)",
       compile: "ASN.1 text → binary DER profile package",
       decode:
         format === "json"
           ? "DER or PEM → full JSON document (same rich export)"
+          : format === "hexdump"
+          ? "DER or PEM → structured hexdump (.hex)"
           : "DER or PEM → human-readable decode summary text",
     };
     modeHint.textContent = hints[mode] || "";
