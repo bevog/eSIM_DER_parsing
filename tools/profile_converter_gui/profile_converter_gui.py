@@ -214,6 +214,7 @@ class ProfileConverterApp:
 
     FMT_TEXT = "text"
     FMT_JSON = "json"
+    FMT_HEXDUMP = "hexdump"
 
     def __init__(self, root: Tk) -> None:
         self.root = root
@@ -338,6 +339,14 @@ class ProfileConverterApp:
             command=self._on_format_change,
         )
         self.fmt_json_rb.pack(anchor=W, pady=1)
+        self.fmt_hex_rb = ttk.Radiobutton(
+            fmt_row,
+            text="Hexdump  (.hex — structured hexdump of DER)",
+            value=self.FMT_HEXDUMP,
+            variable=self.out_format,
+            command=self._on_format_change,
+        )
+        self.fmt_hex_rb.pack(anchor=W, pady=1)
         self.fmt_hint = ttk.Label(fmt_fr, style="Hint.TLabel")
         self.fmt_hint.pack(anchor=W, pady=(4, 0))
 
@@ -442,14 +451,17 @@ class ProfileConverterApp:
             self.MODE_EXPORT: {
                 self.FMT_TEXT: "DER → full ASN.1 Value Notation text (.txt) via esim export",
                 self.FMT_JSON: "DER → structured JSON summary (.json) via esim decode --json",
+                self.FMT_HEXDUMP: "DER → structured hexdump (.hex)",
             },
             self.MODE_COMPILE: {
                 self.FMT_TEXT: "Text/ASN.1 → binary DER (.der). Output format selection is N/A.",
                 self.FMT_JSON: "Text/ASN.1 → binary DER (.der). Output format selection is N/A.",
+                self.FMT_HEXDUMP: "Text/ASN.1 → binary DER (.der). Output format selection is N/A.",
             },
             self.MODE_DECODE: {
                 self.FMT_TEXT: "DER → human-readable decode summary (.txt)",
                 self.FMT_JSON: "DER → structured JSON decode (.json)",
+                self.FMT_HEXDUMP: "DER → structured hexdump (.hex)",
             },
         }
         self.mode_hint.configure(
@@ -458,7 +470,8 @@ class ProfileConverterApp:
         self.fmt_hint.configure(
             text=(
                 "JSON is a parsed summary (ICCID, IMSI, elements, keys). "
-                "Text export mode writes full editable ASN.1 Value Notation."
+                "Text export mode writes full editable ASN.1 Value Notation. "
+                "Hexdump formats raw bytes hierarchically."
                 if mode != self.MODE_COMPILE
                 else "Compile always produces binary DER."
             )
@@ -467,6 +480,7 @@ class ProfileConverterApp:
         state = NORMAL if self._format_enabled() else DISABLED
         self.fmt_text_rb.configure(state=state)
         self.fmt_json_rb.configure(state=state)
+        self.fmt_hex_rb.configure(state=state)
 
         # Verbose only for decode-like paths
         if mode == self.MODE_DECODE or (
@@ -557,6 +571,9 @@ class ProfileConverterApp:
         elif fmt == self.FMT_JSON:
             defaultext = ".json"
             types = [("JSON", "*.json"), ("All files", "*.*")]
+        elif fmt == self.FMT_HEXDUMP:
+            defaultext = ".hex"
+            types = [("Hexdump", "*.hex"), ("All files", "*.*")]
         else:
             defaultext = ".txt"
             types = [("Text", "*.txt"), ("All files", "*.*")]
@@ -661,6 +678,9 @@ class ProfileConverterApp:
             if fmt == self.FMT_TEXT and out_path.suffix.lower() not in (".txt", ".asn1", ".asn"):
                 out_path = out_path.with_suffix(".txt")
                 self.output_path.set(str(out_path))
+            if fmt == self.FMT_HEXDUMP and out_path.suffix.lower() not in (".hex", ".txt"):
+                out_path = out_path.with_suffix(".hex")
+                self.output_path.set(str(out_path))
 
         if out_path.resolve() == inp_path.resolve():
             messagebox.showerror(APP_TITLE, "Input and output paths must be different.")
@@ -693,6 +713,17 @@ class ProfileConverterApp:
                     code, out, err = run_sim_reader(
                         exe, ["esim", "export", str(inp_path), "-o", str(out_path)]
                     )
+                elif fmt == self.FMT_HEXDUMP:
+                    # Hexdump
+                    code, out, err = run_sim_reader(
+                        exe, ["esim", "hexdump", str(inp_path), "-o", str(out_path)]
+                    )
+                    # output is written directly by sim_reader, we can optionally read it to show in UI
+                    if code == 0 and out_path.is_file():
+                        try:
+                            out = out_path.read_text(encoding="utf-8", errors="replace")
+                        except Exception:
+                            out = f"Hexdump written to {out_path}"
                 else:
                     # JSON export, or decode (text/json)
                     args = ["esim", "decode", str(inp_path)]
