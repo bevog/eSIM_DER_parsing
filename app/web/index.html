@@ -60,20 +60,22 @@
 
     <section class="card annex-card" id="annexCard" hidden>
       <div class="annex-header">
-        <h2>Annex C view — ASN.1 | DER TLV</h2>
+        <h2>Annex C view — ASN.1 | DER TLV (line-correlated)</h2>
         <div class="annex-actions">
           <label class="opt inline"><input type="checkbox" id="syncScroll" checked /> Sync scroll</label>
+          <label class="opt inline"><input type="checkbox" id="showLineNums" checked /> Line numbers</label>
           <button type="button" id="btnHideAnnex" class="ghost small">Hide panes</button>
         </div>
       </div>
+      <p class="hint annex-hint">Each line on the left is the ASN.1 field for the same line’s DER TLV on the right (1:1). Sync scroll keeps both panes aligned for comparison.</p>
       <div class="annex-panes">
         <div class="annex-pane">
           <div class="pane-title">ASN.1 Format</div>
-          <pre id="asn1Pane" class="pane-body"></pre>
+          <pre id="asn1Pane" class="pane-body lined"></pre>
         </div>
         <div class="annex-pane">
           <div class="pane-title">DER TLV encoding</div>
-          <pre id="tlvPane" class="pane-body"></pre>
+          <pre id="tlvPane" class="pane-body lined"></pre>
         </div>
       </div>
     </section>

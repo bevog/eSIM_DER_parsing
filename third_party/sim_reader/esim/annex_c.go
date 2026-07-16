@@ -12,12 +12,21 @@ const AnnexCLeftColumnWidth = 68
 
 // AnnexCSection is one Profile Element rendered as in Annex C:
 // left = ASN.1 Value Notation, right = hierarchical DER TLV hex dump.
+// ASN1 and TLV have the same number of lines (correlated 1:1).
 type AnnexCSection struct {
 	Index  int    `json:"index"`
 	Choice string `json:"choice"` // e.g. "header", "mf", "pukCodes"
 	Title  string `json:"title"`  // human section title
 	ASN1   string `json:"asn1"`
 	TLV    string `json:"tlv"`
+	// Rows holds the correlated pairs used to build ASN1/TLV (optional for callers).
+	Rows []AnnexCRow `json:"rows,omitempty"`
+}
+
+// AnnexCRow is one aligned pair of ASN.1 text and DER TLV hex.
+type AnnexCRow struct {
+	ASN1 string `json:"asn1"`
+	TLV  string `json:"tlv"`
 }
 
 // AnnexCDocument is the full Annex C–style dual-column view of a profile.
@@ -25,7 +34,7 @@ type AnnexCDocument struct {
 	Sections []AnnexCSection `json:"sections"`
 	// Combined monospaced text (side-by-side columns, PE sections).
 	Text string `json:"text"`
-	// Full-document panes (all PEs concatenated) for dual-pane UIs.
+	// Full-document panes (all PEs, equal line counts for sync scroll).
 	ASN1Pane string `json:"asn1Pane"`
 	TLVPane  string `json:"tlvPane"`
 }
@@ -41,15 +50,13 @@ func GenerateValueNotationElement(elem *ProfileElement, num int) string {
 	}
 	g.generateProfileElement(elem, num)
 	out := g.sb.String()
-	// Normalize line endings to \n for UI/export consistency
 	out = strings.ReplaceAll(out, "\r\n", "\n")
 	out = strings.ReplaceAll(out, "\r", "\n")
 	return out
 }
 
-// BuildAnnexCDocument builds Annex C–style PE sections (ASN.1 | DER TLV).
-// Uses each element's RawBytes when available (lossless), otherwise re-encodes.
-// TLV indent is 2 spaces to match the specification Annex C layout.
+// BuildAnnexCDocument builds Annex C–style PE sections with line-correlated
+// ASN.1 Format | DER TLV encoding (one structural field per dual-column row).
 func BuildAnnexCDocument(p *Profile) (*AnnexCDocument, error) {
 	if p == nil {
 		return nil, fmt.Errorf("nil profile")
@@ -63,19 +70,18 @@ func BuildAnnexCDocument(p *Profile) (*AnnexCDocument, error) {
 		choice := getChoiceFromTag(elem.Tag)
 		title := annexCSectionTitle(num, choice, elem.Tag)
 
-		asn1Text := strings.TrimRight(GenerateValueNotationElement(elem, num), "\n") + "\n"
-
 		der, err := encodeProfileElement(elem)
 		if err != nil {
 			return nil, fmt.Errorf("encode PE #%d (%s): %w", num, choice, err)
 		}
-		tlvText := FormatTLVHexDumpIndent(der, 2)
-		if tlvText == "" {
-			tlvText = "\n"
+
+		// Correlate ASN.1 field lines with TLV hex lines (1:1)
+		rawRows := correlatePERows(elem, num, der)
+		pubRows := make([]AnnexCRow, len(rawRows))
+		for ri, r := range rawRows {
+			pubRows[ri] = AnnexCRow{ASN1: r.ASN1, TLV: r.TLV}
 		}
-		if !strings.HasSuffix(tlvText, "\n") {
-			tlvText += "\n"
-		}
+		asn1Text, tlvText := rowsToColumns(rawRows)
 
 		doc.Sections = append(doc.Sections, AnnexCSection{
 			Index:  num,
@@ -83,15 +89,20 @@ func BuildAnnexCDocument(p *Profile) (*AnnexCDocument, error) {
 			Title:  title,
 			ASN1:   asn1Text,
 			TLV:    tlvText,
+			Rows:   pubRows,
 		})
 
 		if i > 0 {
 			asn1All.WriteByte('\n')
 			tlvAll.WriteByte('\n')
 		}
-		asn1All.WriteString(fmt.Sprintf("-- %s\n", title))
+		// Section banner on both panes so line indices stay equal
+		banner := fmt.Sprintf("-- %s", title)
+		asn1All.WriteString(banner)
+		asn1All.WriteByte('\n')
+		tlvAll.WriteString(banner)
+		tlvAll.WriteByte('\n')
 		asn1All.WriteString(asn1Text)
-		tlvAll.WriteString(fmt.Sprintf("-- %s\n", title))
 		tlvAll.WriteString(tlvText)
 	}
 
@@ -112,10 +123,9 @@ func FormatAnnexCSideBySide(p *Profile) (string, error) {
 }
 
 func annexCSectionTitle(num int, choice string, tag int) string {
-	if choice == "" || choice == "unknown" {
+	if choice == "" || strings.HasPrefix(choice, "unknown") {
 		return fmt.Sprintf("PE #%d (tag %d)", num, tag)
 	}
-	// Spec-style labels where known
 	switch choice {
 	case "header":
 		return fmt.Sprintf("PE #%d - Profile HEADER", num)
@@ -146,15 +156,15 @@ func annexCSectionTitle(num int, choice string, tag int) string {
 	}
 }
 
-// formatAnnexCSideBySideText builds fixed-width dual columns for export/print.
+// formatAnnexCSideBySideText builds fixed-width dual columns from correlated rows.
 func formatAnnexCSideBySideText(sections []AnnexCSection, leftWidth int) string {
 	if leftWidth < 40 {
 		leftWidth = AnnexCLeftColumnWidth
 	}
 	var sb strings.Builder
 	sb.WriteString("eUICC Profile Package - Annex C style view\n")
-	sb.WriteString("(ASN.1 Value Notation | DER TLV encoding)\n")
-	sb.WriteString("Aligned with TCA Profile Interoperability Technical Specification Annex C.\n\n")
+	sb.WriteString("(ASN.1 Value Notation | DER TLV encoding - line-correlated)\n")
+	sb.WriteString("Each row pairs one ASN.1 field with its DER TLV encoding (TCA Annex C style).\n\n")
 
 	for si, sec := range sections {
 		if si > 0 {
@@ -167,7 +177,6 @@ func formatAnnexCSideBySideText(sections []AnnexCSection, leftWidth int) string 
 		sb.WriteString(strings.Repeat("=", leftWidth+3+48))
 		sb.WriteByte('\n')
 
-		// Column headers
 		sb.WriteString(padRight("ASN.1 Format", leftWidth))
 		sb.WriteString(" | ")
 		sb.WriteString("DER TLV encoding")
@@ -177,38 +186,27 @@ func formatAnnexCSideBySideText(sections []AnnexCSection, leftWidth int) string 
 		sb.WriteString(strings.Repeat("-", 48))
 		sb.WriteByte('\n')
 
-		leftLines := splitLines(sec.ASN1)
-		rightLines := splitLines(sec.TLV)
-		n := len(leftLines)
-		if len(rightLines) > n {
-			n = len(rightLines)
-		}
-		for i := 0; i < n; i++ {
-			left := ""
-			right := ""
-			if i < len(leftLines) {
-				left = leftLines[i]
+		// Prefer explicit Rows (correlated); fall back to line zip
+		if len(sec.Rows) > 0 {
+			for _, row := range sec.Rows {
+				writeDualLine(&sb, row.ASN1, row.TLV, leftWidth)
 			}
-			if i < len(rightLines) {
-				right = rightLines[i]
+		} else {
+			leftLines := splitLines(sec.ASN1)
+			rightLines := splitLines(sec.TLV)
+			n := len(leftLines)
+			if len(rightLines) > n {
+				n = len(rightLines)
 			}
-			// Soft-wrap overlong left lines so the column stays readable
-			chunks := wrapDisplayWidth(left, leftWidth)
-			if len(chunks) == 0 {
-				chunks = []string{""}
-			}
-			for ci, chunk := range chunks {
-				if ci == 0 {
-					sb.WriteString(padRight(chunk, leftWidth))
-					sb.WriteString(" | ")
-					sb.WriteString(right)
-					sb.WriteByte('\n')
-				} else {
-					// Continuation of wrapped ASN.1 line; no extra TLV on this row
-					sb.WriteString(padRight(chunk, leftWidth))
-					sb.WriteString(" | ")
-					sb.WriteByte('\n')
+			for i := 0; i < n; i++ {
+				left, right := "", ""
+				if i < len(leftLines) {
+					left = leftLines[i]
 				}
+				if i < len(rightLines) {
+					right = rightLines[i]
+				}
+				writeDualLine(&sb, left, right, leftWidth)
 			}
 		}
 	}
@@ -216,6 +214,26 @@ func formatAnnexCSideBySideText(sections []AnnexCSection, leftWidth int) string 
 		sb.WriteByte('\n')
 	}
 	return sb.String()
+}
+
+func writeDualLine(sb *strings.Builder, left, right string, leftWidth int) {
+	chunks := wrapDisplayWidth(left, leftWidth)
+	if len(chunks) == 0 {
+		chunks = []string{""}
+	}
+	for ci, chunk := range chunks {
+		if ci == 0 {
+			sb.WriteString(padRight(chunk, leftWidth))
+			sb.WriteString(" | ")
+			sb.WriteString(right)
+			sb.WriteByte('\n')
+		} else {
+			// Continuation of wrapped ASN.1; TLV only on first physical line
+			sb.WriteString(padRight(chunk, leftWidth))
+			sb.WriteString(" | ")
+			sb.WriteByte('\n')
+		}
+	}
 }
 
 func splitLines(s string) []string {
@@ -237,19 +255,15 @@ func padRight(s string, width int) string {
 }
 
 func displayWidth(s string) int {
-	// Treat as monospaced runes (spec content is ASCII-heavy)
 	return utf8.RuneCountInString(s)
 }
 
-// wrapDisplayWidth splits s into chunks of at most width display columns.
-// Prefer breaking at spaces; otherwise hard-split.
 func wrapDisplayWidth(s string, width int) []string {
 	if width <= 0 || displayWidth(s) <= width {
 		return []string{s}
 	}
 	var out []string
 	for displayWidth(s) > width {
-		// try last space within width
 		runes := []rune(s)
 		cut := width
 		if cut > len(runes) {

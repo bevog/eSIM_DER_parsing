@@ -16,6 +16,17 @@ Versioning for the converter tool: `MAJOR.MINOR.PATCH` (see `VERSION`).
 
 ---
 
+## [2.2.1] — 2026-07-16
+
+### Changed
+
+- **Annex C line correlation**: ASN.1 Format and DER TLV rows are generated together from the PE TLV tree (1:1 field ↔ encoding), not zip-by-line-index
+  - Closing braces no longer steal the next field’s TLV line
+  - Dual panes share equal line counts; UI line numbers + sync scroll for side-by-side compare
+  - Field labels for header, MF, PIN/PUK, AKA, SD, RFM, GFM, and common FCP tags
+
+---
+
 ## [2.2.0] — 2026-07-16
 
 ### Added

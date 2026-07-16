@@ -206,6 +206,11 @@ footer {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.annex-hint {
+  margin: 0 0 4px;
 }
 
 .opt.inline {
@@ -256,10 +261,25 @@ button.small {
   word-break: normal;
   font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
   font-size: 0.78rem;
-  line-height: 1.35;
+  line-height: 1.45;
   color: #d6e2f2;
   max-height: min(55vh, 640px);
   min-height: 280px;
+  tab-size: 2;
+}
+
+/* Equal line boxes help visual 1:1 compare when scrolling */
+.pane-body.lined {
+  /* line-height fixed; content pre-built with equal rows from engine */
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.45em - 1px),
+    #152033  calc(1.45em - 1px),
+    #152033 1.45em
+  );
+  background-size: 100% 1.45em;
+  background-attachment: local;
 }
 
 @media (max-width: 900px) {

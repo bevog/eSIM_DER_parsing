@@ -12,12 +12,15 @@
   const asn1Pane = document.getElementById("asn1Pane");
   const tlvPane = document.getElementById("tlvPane");
   const syncScroll = document.getElementById("syncScroll");
+  const showLineNums = document.getElementById("showLineNums");
   const btnHideAnnex = document.getElementById("btnHideAnnex");
   const appRoot = document.querySelector(".app");
 
   let lastOutput = "";
   let uploadedName = "";
   let scrollSyncing = false;
+  let lastAsn1Raw = "";
+  let lastTlvRaw = "";
 
   function appendLog(t) {
     logEl.textContent += t.endsWith("\n") ? t : t + "\n";
@@ -33,16 +36,53 @@
     annexCard.hidden = true;
     asn1Pane.textContent = "";
     tlvPane.textContent = "";
+    lastAsn1Raw = "";
+    lastTlvRaw = "";
     if (appRoot) appRoot.classList.remove("annex-wide");
   }
 
+  function withLineNumbers(text) {
+    if (!text) return "";
+    const lines = text.split("\n");
+    // Avoid trailing empty line inflating count mismatch display
+    const width = String(Math.max(lines.length, 1)).length;
+    return lines
+      .map((line, i) => {
+        const n = String(i + 1).padStart(width, " ");
+        return n + " | " + line;
+      })
+      .join("\n");
+  }
+
+  function renderAnnexPanes() {
+    const numbered = showLineNums && showLineNums.checked;
+    // Apply the same numbering transform to both so rows stay aligned
+    asn1Pane.textContent = numbered ? withLineNumbers(lastAsn1Raw) : lastAsn1Raw || "";
+    tlvPane.textContent = numbered ? withLineNumbers(lastTlvRaw) : lastTlvRaw || "";
+  }
+
   function showAnnexPanes(asn1, tlv) {
-    asn1Pane.textContent = asn1 || "";
-    tlvPane.textContent = tlv || "";
+    lastAsn1Raw = asn1 || "";
+    lastTlvRaw = tlv || "";
+    // Pad the shorter pane with blank lines so scroll ranges match exactly
+    const aLines = lastAsn1Raw.split("\n");
+    const tLines = lastTlvRaw.split("\n");
+    const n = Math.max(aLines.length, tLines.length);
+    while (aLines.length < n) aLines.push("");
+    while (tLines.length < n) tLines.push("");
+    lastAsn1Raw = aLines.join("\n");
+    lastTlvRaw = tLines.join("\n");
+    renderAnnexPanes();
     annexCard.hidden = false;
     if (appRoot) appRoot.classList.add("annex-wide");
     asn1Pane.scrollTop = 0;
     tlvPane.scrollTop = 0;
+  }
+
+  if (showLineNums) {
+    showLineNums.addEventListener("change", () => {
+      if (!annexCard.hidden) renderAnnexPanes();
+    });
   }
 
   function onPaneScroll(source, target) {
