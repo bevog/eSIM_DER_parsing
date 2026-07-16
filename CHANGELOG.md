@@ -16,14 +16,20 @@ Versioning for the converter tool: `MAJOR.MINOR.PATCH` (see `VERSION`).
 
 ---
 
+## [2.2.2] — 2026-07-16
+
+### Fixed
+
+- Annex C **left panel** restored to standard ASN.1 Value Notation (`GenerateValueNotation`), same as text export — no longer rewritten by TLV-driven labels
+
+---
+
 ## [2.2.1] — 2026-07-16
 
 ### Changed
 
-- **Annex C line correlation**: ASN.1 Format and DER TLV rows are generated together from the PE TLV tree (1:1 field ↔ encoding), not zip-by-line-index
-  - Closing braces no longer steal the next field’s TLV line
-  - Dual panes share equal line counts; UI line numbers + sync scroll for side-by-side compare
-  - Field labels for header, MF, PIN/PUK, AKA, SD, RFM, GFM, and common FCP tags
+- Annex C dual view: dual panes + optional line numbers / sync scroll
+- (superseded for left column by 2.2.2 — left is Value Notation again)
 
 ---
 

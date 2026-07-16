@@ -62,16 +62,9 @@
   }
 
   function showAnnexPanes(asn1, tlv) {
+    // Keep ASN.1 pane exactly as generated (Value Notation); do not pad/alter it.
     lastAsn1Raw = asn1 || "";
     lastTlvRaw = tlv || "";
-    // Pad the shorter pane with blank lines so scroll ranges match exactly
-    const aLines = lastAsn1Raw.split("\n");
-    const tLines = lastTlvRaw.split("\n");
-    const n = Math.max(aLines.length, tLines.length);
-    while (aLines.length < n) aLines.push("");
-    while (tLines.length < n) tLines.push("");
-    lastAsn1Raw = aLines.join("\n");
-    lastTlvRaw = tLines.join("\n");
     renderAnnexPanes();
     annexCard.hidden = false;
     if (appRoot) appRoot.classList.add("annex-wide");

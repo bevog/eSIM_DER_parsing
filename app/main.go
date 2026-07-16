@@ -23,7 +23,7 @@ import (
 var webFS embed.FS
 
 // appVersion must stay in sync with repository root VERSION / CHANGELOG.md
-const appVersion = "2.2.1"
+const appVersion = "2.2.2"
 
 func main() {
 	// CLI mode (no UI): convert without browser

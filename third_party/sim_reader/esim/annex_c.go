@@ -11,22 +11,13 @@ import (
 const AnnexCLeftColumnWidth = 68
 
 // AnnexCSection is one Profile Element rendered as in Annex C:
-// left = ASN.1 Value Notation, right = hierarchical DER TLV hex dump.
-// ASN1 and TLV have the same number of lines (correlated 1:1).
+// left = ASN.1 Value Notation (generator), right = hierarchical DER TLV hex dump.
 type AnnexCSection struct {
 	Index  int    `json:"index"`
 	Choice string `json:"choice"` // e.g. "header", "mf", "pukCodes"
 	Title  string `json:"title"`  // human section title
-	ASN1   string `json:"asn1"`
-	TLV    string `json:"tlv"`
-	// Rows holds the correlated pairs used to build ASN1/TLV (optional for callers).
-	Rows []AnnexCRow `json:"rows,omitempty"`
-}
-
-// AnnexCRow is one aligned pair of ASN.1 text and DER TLV hex.
-type AnnexCRow struct {
-	ASN1 string `json:"asn1"`
-	TLV  string `json:"tlv"`
+	ASN1   string `json:"asn1"`   // original Value Notation for this PE
+	TLV    string `json:"tlv"`    // hierarchical DER TLV hex for this PE
 }
 
 // AnnexCDocument is the full Annex C–style dual-column view of a profile.
@@ -34,7 +25,9 @@ type AnnexCDocument struct {
 	Sections []AnnexCSection `json:"sections"`
 	// Combined monospaced text (side-by-side columns, PE sections).
 	Text string `json:"text"`
-	// Full-document panes (all PEs, equal line counts for sync scroll).
+	// Full-document panes for dual-pane UI.
+	// ASN1Pane is standard Value Notation (same as text export).
+	// TLVPane is hierarchical DER TLV hex dump.
 	ASN1Pane string `json:"asn1Pane"`
 	TLVPane  string `json:"tlvPane"`
 }
@@ -50,19 +43,21 @@ func GenerateValueNotationElement(elem *ProfileElement, num int) string {
 	}
 	g.generateProfileElement(elem, num)
 	out := g.sb.String()
+	// Normalize line endings to \n for UI/export consistency
 	out = strings.ReplaceAll(out, "\r\n", "\n")
 	out = strings.ReplaceAll(out, "\r", "\n")
 	return out
 }
 
-// BuildAnnexCDocument builds Annex C–style PE sections with line-correlated
-// ASN.1 Format | DER TLV encoding (one structural field per dual-column row).
+// BuildAnnexCDocument builds Annex C–style PE sections (ASN.1 | DER TLV).
+// Left side is the original ASN.1 Value Notation from the generator (unchanged).
+// Right side is the hierarchical DER TLV hex dump of each PE.
 func BuildAnnexCDocument(p *Profile) (*AnnexCDocument, error) {
 	if p == nil {
 		return nil, fmt.Errorf("nil profile")
 	}
 	doc := &AnnexCDocument{}
-	var asn1All, tlvAll strings.Builder
+	var tlvAll strings.Builder
 
 	for i := range p.Elements {
 		elem := &p.Elements[i]
@@ -70,18 +65,21 @@ func BuildAnnexCDocument(p *Profile) (*AnnexCDocument, error) {
 		choice := getChoiceFromTag(elem.Tag)
 		title := annexCSectionTitle(num, choice, elem.Tag)
 
+		// Left: original Value Notation (same generator as text export)
+		asn1Text := strings.TrimRight(GenerateValueNotationElement(elem, num), "\n") + "\n"
+
 		der, err := encodeProfileElement(elem)
 		if err != nil {
 			return nil, fmt.Errorf("encode PE #%d (%s): %w", num, choice, err)
 		}
-
-		// Correlate ASN.1 field lines with TLV hex lines (1:1)
-		rawRows := correlatePERows(elem, num, der)
-		pubRows := make([]AnnexCRow, len(rawRows))
-		for ri, r := range rawRows {
-			pubRows[ri] = AnnexCRow{ASN1: r.ASN1, TLV: r.TLV}
+		// Right: hierarchical TLV (2-space indent, Annex C style)
+		tlvText := FormatTLVHexDumpIndent(der, 2)
+		if tlvText == "" {
+			tlvText = "\n"
 		}
-		asn1Text, tlvText := rowsToColumns(rawRows)
+		if !strings.HasSuffix(tlvText, "\n") {
+			tlvText += "\n"
+		}
 
 		doc.Sections = append(doc.Sections, AnnexCSection{
 			Index:  num,
@@ -89,24 +87,19 @@ func BuildAnnexCDocument(p *Profile) (*AnnexCDocument, error) {
 			Title:  title,
 			ASN1:   asn1Text,
 			TLV:    tlvText,
-			Rows:   pubRows,
 		})
 
 		if i > 0 {
-			asn1All.WriteByte('\n')
 			tlvAll.WriteByte('\n')
 		}
-		// Section banner on both panes so line indices stay equal
-		banner := fmt.Sprintf("-- %s", title)
-		asn1All.WriteString(banner)
-		asn1All.WriteByte('\n')
-		tlvAll.WriteString(banner)
-		tlvAll.WriteByte('\n')
-		asn1All.WriteString(asn1Text)
+		tlvAll.WriteString(fmt.Sprintf("-- %s\n", title))
 		tlvAll.WriteString(tlvText)
 	}
 
-	doc.ASN1Pane = asn1All.String()
+	// Full left pane: complete profile Value Notation (identical to text export)
+	doc.ASN1Pane = GenerateValueNotation(p)
+	doc.ASN1Pane = strings.ReplaceAll(doc.ASN1Pane, "\r\n", "\n")
+	doc.ASN1Pane = strings.ReplaceAll(doc.ASN1Pane, "\r", "\n")
 	doc.TLVPane = tlvAll.String()
 	doc.Text = formatAnnexCSideBySideText(doc.Sections, AnnexCLeftColumnWidth)
 	return doc, nil
@@ -156,15 +149,17 @@ func annexCSectionTitle(num int, choice string, tag int) string {
 	}
 }
 
-// formatAnnexCSideBySideText builds fixed-width dual columns from correlated rows.
+// formatAnnexCSideBySideText builds fixed-width dual columns for export/print.
+// Left column = original Value Notation lines; right = TLV lines (zipped by index).
 func formatAnnexCSideBySideText(sections []AnnexCSection, leftWidth int) string {
 	if leftWidth < 40 {
 		leftWidth = AnnexCLeftColumnWidth
 	}
 	var sb strings.Builder
 	sb.WriteString("eUICC Profile Package - Annex C style view\n")
-	sb.WriteString("(ASN.1 Value Notation | DER TLV encoding - line-correlated)\n")
-	sb.WriteString("Each row pairs one ASN.1 field with its DER TLV encoding (TCA Annex C style).\n\n")
+	sb.WriteString("(ASN.1 Value Notation | DER TLV encoding)\n")
+	sb.WriteString("Aligned with TCA Profile Interoperability Technical Specification Annex C.\n")
+	sb.WriteString("Left column is standard ASN.1 Value Notation; right is hierarchical DER TLV.\n\n")
 
 	for si, sec := range sections {
 		if si > 0 {
@@ -177,6 +172,7 @@ func formatAnnexCSideBySideText(sections []AnnexCSection, leftWidth int) string 
 		sb.WriteString(strings.Repeat("=", leftWidth+3+48))
 		sb.WriteByte('\n')
 
+		// Column headers
 		sb.WriteString(padRight("ASN.1 Format", leftWidth))
 		sb.WriteString(" | ")
 		sb.WriteString("DER TLV encoding")
@@ -186,28 +182,22 @@ func formatAnnexCSideBySideText(sections []AnnexCSection, leftWidth int) string 
 		sb.WriteString(strings.Repeat("-", 48))
 		sb.WriteByte('\n')
 
-		// Prefer explicit Rows (correlated); fall back to line zip
-		if len(sec.Rows) > 0 {
-			for _, row := range sec.Rows {
-				writeDualLine(&sb, row.ASN1, row.TLV, leftWidth)
+		leftLines := splitLines(sec.ASN1)
+		rightLines := splitLines(sec.TLV)
+		n := len(leftLines)
+		if len(rightLines) > n {
+			n = len(rightLines)
+		}
+		for i := 0; i < n; i++ {
+			left := ""
+			right := ""
+			if i < len(leftLines) {
+				left = leftLines[i]
 			}
-		} else {
-			leftLines := splitLines(sec.ASN1)
-			rightLines := splitLines(sec.TLV)
-			n := len(leftLines)
-			if len(rightLines) > n {
-				n = len(rightLines)
+			if i < len(rightLines) {
+				right = rightLines[i]
 			}
-			for i := 0; i < n; i++ {
-				left, right := "", ""
-				if i < len(leftLines) {
-					left = leftLines[i]
-				}
-				if i < len(rightLines) {
-					right = rightLines[i]
-				}
-				writeDualLine(&sb, left, right, leftWidth)
-			}
+			writeDualLine(&sb, left, right, leftWidth)
 		}
 	}
 	if !strings.HasSuffix(sb.String(), "\n") {
@@ -228,7 +218,7 @@ func writeDualLine(sb *strings.Builder, left, right string, leftWidth int) {
 			sb.WriteString(right)
 			sb.WriteByte('\n')
 		} else {
-			// Continuation of wrapped ASN.1; TLV only on first physical line
+			// Continuation of wrapped ASN.1 line; no extra TLV on this row
 			sb.WriteString(padRight(chunk, leftWidth))
 			sb.WriteString(" | ")
 			sb.WriteByte('\n')

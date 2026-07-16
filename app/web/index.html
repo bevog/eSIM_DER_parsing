@@ -60,14 +60,14 @@
 
     <section class="card annex-card" id="annexCard" hidden>
       <div class="annex-header">
-        <h2>Annex C view — ASN.1 | DER TLV (line-correlated)</h2>
+        <h2>Annex C view — ASN.1 | DER TLV</h2>
         <div class="annex-actions">
           <label class="opt inline"><input type="checkbox" id="syncScroll" checked /> Sync scroll</label>
-          <label class="opt inline"><input type="checkbox" id="showLineNums" checked /> Line numbers</label>
+          <label class="opt inline"><input type="checkbox" id="showLineNums" /> Line numbers</label>
           <button type="button" id="btnHideAnnex" class="ghost small">Hide panes</button>
         </div>
       </div>
-      <p class="hint annex-hint">Each line on the left is the ASN.1 field for the same line’s DER TLV on the right (1:1). Sync scroll keeps both panes aligned for comparison.</p>
+      <p class="hint annex-hint">Left: standard ASN.1 Value Notation (same as text export). Right: hierarchical DER TLV hex dump. Sync scroll is proportional.</p>
       <div class="annex-panes">
         <div class="annex-pane">
           <div class="pane-title">ASN.1 Format</div>
