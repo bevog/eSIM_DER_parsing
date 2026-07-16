@@ -29,7 +29,8 @@
       <label class="opt"><input type="radio" name="format" value="text" checked /> Text (.txt) — full ASN.1 Value Notation or summary</label>
       <label class="opt"><input type="radio" name="format" value="json" /> JSON (.json) — full structured PE dump + ASN.1 text + summary</label>
       <label class="opt"><input type="radio" name="format" value="tlv" /> TLV hex dump (.tlv) — hierarchical BER-TLV for FAE structure review</label>
-      <p class="hint">TLV dump shows nested tag / length / value hex (like TS.48 SAIP reference dumps) so FAEs can inspect binary structure. JSON includes every PE plus full ASN.1 text.</p>
+      <label class="opt"><input type="radio" name="format" value="annex" /> Annex C side-by-side (.annex.txt) — ASN.1 Format | DER TLV encoding</label>
+      <p class="hint">Annex C view matches TCA Profile Interoperability TS Annex C: left column ASN.1 Value Notation, right column hierarchical DER TLV hex (per Profile Element). Also shown dual-pane below after convert.</p>
     </section>
 
     <section class="card">
@@ -57,12 +58,32 @@
       <button id="btnOpenOut" class="ghost">Open output folder</button>
     </section>
 
+    <section class="card annex-card" id="annexCard" hidden>
+      <div class="annex-header">
+        <h2>Annex C view — ASN.1 | DER TLV</h2>
+        <div class="annex-actions">
+          <label class="opt inline"><input type="checkbox" id="syncScroll" checked /> Sync scroll</label>
+          <button type="button" id="btnHideAnnex" class="ghost small">Hide panes</button>
+        </div>
+      </div>
+      <div class="annex-panes">
+        <div class="annex-pane">
+          <div class="pane-title">ASN.1 Format</div>
+          <pre id="asn1Pane" class="pane-body"></pre>
+        </div>
+        <div class="annex-pane">
+          <div class="pane-title">DER TLV encoding</div>
+          <pre id="tlvPane" class="pane-body"></pre>
+        </div>
+      </div>
+    </section>
+
     <section class="card log-card">
       <h2>Log / preview</h2>
       <pre id="log"></pre>
     </section>
 
-    <footer>v2.0 · GSMA TS.48 / TCA eUICC Profile Package (SAIP)</footer>
+    <footer>v2.2 · GSMA TS.48 / TCA eUICC Profile Package (SAIP) · Annex C dual view</footer>
   </div>
   <script src="/static/app.js"></script>
 </body>

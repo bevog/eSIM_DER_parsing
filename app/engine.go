@@ -23,6 +23,10 @@ type ConvertResult struct {
 	ICCID    string `json:"iccid,omitempty"`
 	Elements int    `json:"elements,omitempty"`
 	InFormat string `json:"inputFormat,omitempty"`
+	// Annex C dual-pane content (format=annex only)
+	ViewMode string `json:"viewMode,omitempty"` // "annex" when side-by-side panes available
+	ASN1Pane string `json:"asn1Pane,omitempty"`
+	TLVPane  string `json:"tlvPane,omitempty"`
 }
 
 // loadProfileAuto loads a profile from DER, PEM, rename2der, or ASN.1 Value Notation text.
@@ -277,6 +281,9 @@ func outputExt(mode, format string) string {
 		return ".json"
 	case "tlv":
 		return ".tlv"
+	case "annex", "annexc", "sidebyside", "side-by-side":
+		// Monospaced dual-column export (ASN.1 | DER TLV), like TCA Annex C
+		return ".annex.txt"
 	case "text", "txt", "asn1":
 		return ".txt"
 	case "der":
@@ -299,12 +306,28 @@ func ensureOutputExt(path, mode, format string) string {
 	want := outputExt(mode, format)
 	// Normalize common wrong endings
 	lower := strings.ToLower(path)
-	// Strip accidental double suffixes like .json.txt / .tlv.txt
-	for _, wrong := range []string{".json.txt", ".tlv.txt", ".der.txt", ".txt.json", ".txt.tlv"} {
+	// Strip accidental double suffixes like .json.txt / .tlv.txt / .annex.txt.txt
+	for _, wrong := range []string{".json.txt", ".tlv.txt", ".der.txt", ".txt.json", ".txt.tlv", ".annex.txt.txt"} {
 		if strings.HasSuffix(lower, wrong) {
 			path = path[:len(path)-len(wrong)] + want
 			return path
 		}
+	}
+	// Compound extension .annex.txt
+	if want == ".annex.txt" {
+		if strings.HasSuffix(lower, ".annex.txt") {
+			return path
+		}
+		// Strip trailing known ext then append .annex.txt
+		for _, suf := range []string{".annex.txt", ".txt", ".json", ".tlv", ".der", ".asn1", ".asn", ".pem", ".bin", ".out", ".log"} {
+			if strings.HasSuffix(lower, suf) {
+				return path[:len(path)-len(suf)] + want
+			}
+		}
+		if strings.HasSuffix(lower, ".rename2der") {
+			return path[:len(path)-len(".rename2der")] + want
+		}
+		return path + want
 	}
 	ext := strings.ToLower(filepath.Ext(path))
 	if ext == want {
@@ -313,6 +336,10 @@ func ensureOutputExt(path, mode, format string) string {
 	// Replace known output/input extensions; otherwise append
 	switch ext {
 	case ".txt", ".json", ".tlv", ".der", ".asn1", ".asn", ".pem", ".bin", ".out", ".log":
+		// if path ends with .annex.txt, strip full compound
+		if strings.HasSuffix(lower, ".annex.txt") {
+			return path[:len(path)-len(".annex.txt")] + want
+		}
 		return strings.TrimSuffix(path, filepath.Ext(path)) + want
 	case ".rename2der":
 		return path[:len(path)-len(".rename2der")] + want
@@ -331,7 +358,7 @@ func profileBaseName(input string) string {
 	for _, suf := range []string{
 		".rename2der",
 		"_decode_tlv.txt", "_decode.json", "_decode.txt", "_tlv.txt",
-		".tlv.txt", ".json", ".tlv", ".der", ".pem", ".bin", ".txt", ".asn1", ".asn", ".cer",
+		".annex.txt", ".tlv.txt", ".json", ".tlv", ".der", ".pem", ".bin", ".txt", ".asn1", ".asn", ".cer",
 	} {
 		if strings.HasSuffix(lower, suf) {
 			base = base[:len(base)-len(suf)]
@@ -402,8 +429,41 @@ func convertProfile(input, output, mode, format string, verbose bool) ConvertRes
 	log.WriteString(fmt.Sprintf("Input: %s\n", input))
 	log.WriteString(fmt.Sprintf("Output: %s\n", output))
 
+	// Annex C side-by-side: ASN.1 Value Notation | DER TLV (per PE)
+	formatLower := strings.ToLower(format)
+	if (mode == "export" || mode == "decode") &&
+		(formatLower == "annex" || formatLower == "annexc" || formatLower == "sidebyside" || formatLower == "side-by-side") {
+		p, inFmt, err := loadProfileAuto(input)
+		if err != nil {
+			return ConvertResult{OK: false, Message: "decode failed: " + err.Error(), Log: log.String()}
+		}
+		log.WriteString(fmt.Sprintf("Detected input format: %s\n", inFmt))
+		log.WriteString(fmt.Sprintf("Loaded profile ICCID=%s elements=%d\n", p.GetICCID(), len(p.Elements)))
+		doc, err := esim.BuildAnnexCDocument(p)
+		if err != nil {
+			return ConvertResult{OK: false, Message: "annex-c view failed: " + err.Error(), Log: log.String()}
+		}
+		content := []byte(doc.Text)
+		preview := doc.Text
+		if len(preview) > 6000 {
+			preview = preview[:6000] + "\n… [truncated]"
+		}
+		if err := os.MkdirAll(filepath.Dir(output), 0o755); err != nil {
+			return ConvertResult{OK: false, Message: err.Error(), Log: log.String()}
+		}
+		if err := os.WriteFile(output, content, 0o644); err != nil {
+			return ConvertResult{OK: false, Message: err.Error(), Log: log.String()}
+		}
+		log.WriteString(fmt.Sprintf("Wrote Annex C side-by-side view %d bytes (%d PE sections)\n", len(content), len(doc.Sections)))
+		return ConvertResult{
+			OK: true, Message: "Annex C side-by-side view succeeded", Output: output, Bytes: len(content),
+			Log: log.String(), Preview: preview, ICCID: p.GetICCID(), Elements: len(p.Elements), InFormat: inFmt,
+			ViewMode: "annex", ASN1Pane: doc.ASN1Pane, TLVPane: doc.TLVPane,
+		}
+	}
+
 	// TLV hex dump: prefer raw DER/PEM bytes (FAE structure view)
-	if (mode == "export" || mode == "decode") && format == "tlv" {
+	if (mode == "export" || mode == "decode") && formatLower == "tlv" {
 		raw, inFmt, err := loadRawBinary(input)
 		if err != nil {
 			return ConvertResult{OK: false, Message: "load binary failed: " + err.Error(), Log: log.String()}

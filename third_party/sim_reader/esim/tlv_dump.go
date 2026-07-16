@@ -11,18 +11,27 @@ import (
 // structure review (style of TS.48 SAIP reference dumps).
 //
 // Rules:
-//   - 4-space indent per nesting level
+//   - 4-space indent per nesting level (default)
 //   - Tag field: space-separated hex octets (multi-byte long tags)
 //   - Length field: continuous hex (e.g. "819f", "01")
 //   - Primitive / opaque value: continuous hex after length
 //   - Constructed: always expand children exhaustively when value fully re-parses
 //   - No size-based compacting of nested constructed TLVs (FAE needs every tag visible)
 func FormatTLVHexDump(data []byte) string {
+	return FormatTLVHexDumpIndent(data, 4)
+}
+
+// FormatTLVHexDumpIndent is like FormatTLVHexDump but uses indentWidth spaces
+// per nesting level (Annex C examples use 2; FAE dumps often use 4).
+func FormatTLVHexDumpIndent(data []byte, indentWidth int) string {
 	if len(data) == 0 {
 		return ""
 	}
+	if indentWidth < 1 {
+		indentWidth = 4
+	}
 	var sb strings.Builder
-	dumpTLVs(data, 0, &sb)
+	dumpTLVs(data, 0, indentWidth, &sb)
 	out := sb.String()
 	if !strings.HasSuffix(out, "\n") && out != "" {
 		out += "\n"
@@ -30,8 +39,9 @@ func FormatTLVHexDump(data []byte) string {
 	return out
 }
 
-func dumpTLVs(data []byte, depth int, sb *strings.Builder) {
-	indent := strings.Repeat("    ", depth)
+func dumpTLVs(data []byte, depth, indentWidth int, sb *strings.Builder) {
+	indent := strings.Repeat(" ", indentWidth*depth)
+	childPad := strings.Repeat(" ", indentWidth)
 	off := 0
 	for off < len(data) {
 		a := asn1.Init(data[off:])
@@ -65,7 +75,7 @@ func dumpTLVs(data []byte, depth int, sb *strings.Builder) {
 			sb.WriteString(head)
 			sb.WriteByte('\n')
 			if len(value) > 0 {
-				dumpTLVs(value, depth+1, sb)
+				dumpTLVs(value, depth+1, indentWidth, sb)
 			}
 		} else {
 			// Primitive or opaque constructed value
@@ -82,7 +92,7 @@ func dumpTLVs(data []byte, depth int, sb *strings.Builder) {
 				// Long opaque constructed blob: tag+len line, then wrapped value
 				sb.WriteString(head)
 				sb.WriteByte('\n')
-				writeOpaqueValue(sb, indent+"    ", value, 32)
+				writeOpaqueValue(sb, indent+childPad, value, 32)
 			}
 		}
 		off += full

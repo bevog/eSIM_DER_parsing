@@ -23,7 +23,7 @@ import (
 var webFS embed.FS
 
 // appVersion must stay in sync with repository root VERSION / CHANGELOG.md
-const appVersion = "2.1.0"
+const appVersion = "2.2.0"
 
 func main() {
 	// CLI mode (no UI): convert without browser
@@ -31,7 +31,7 @@ func main() {
 	input := flag.String("i", "", "input file")
 	output := flag.String("o", "", "output file")
 	mode := flag.String("mode", "export", "export|compile|decode")
-	format := flag.String("format", "text", "text|json|tlv")
+	format := flag.String("format", "text", "text|json|tlv|annex")
 	verbose := flag.Bool("verbose", false, "verbose decode text")
 	flag.Parse()
 

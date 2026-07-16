@@ -20,7 +20,8 @@ Standalone tool to **parse and convert eUICC / eSIM profile packages** (TCA SAIP
 ```powershell
 .\eSIM_Profile_Converter.exe -cli -i samples\TS48_BERTLV_SUCI.der -o out.txt -mode export -format text
 .\eSIM_Profile_Converter.exe -cli -i samples\TS48_BERTLV_SUCI.der -o out.json -mode export -format json
-.\eSIM_Profile_Converter.exe -cli -i samples\TS48_BERTLV_SUCI.der -o out_tlv.txt -mode export -format tlv
+.\eSIM_Profile_Converter.exe -cli -i samples\TS48_BERTLV_SUCI.der -o out.tlv -mode export -format tlv
+.\eSIM_Profile_Converter.exe -cli -i samples\TS48_BERTLV_SUCI.der -o out.annex.txt -mode export -format annex
 ```
 
 ### Output formats
@@ -30,7 +31,10 @@ Standalone tool to **parse and convert eUICC / eSIM profile packages** (TCA SAIP
 | **Text** | Full ASN.1 Value Notation → file ends with **`.txt`** |
 | **JSON** | Full structured dump → file ends with **`.json`** |
 | **TLV** | Hierarchical BER-TLV hex dump (FAE) → file ends with **`.tlv`** |
+| **Annex** | **Annex C side-by-side** (ASN.1 Format \| DER TLV encoding) → **`.annex.txt`** + dual panes in UI |
 | **DER** | Compile Value Notation → binary **`.der`** |
+
+The **Annex** format follows TCA *Profile Interoperability Technical Specification* Annex C: each Profile Element is shown with Value Notation on the left and hierarchical DER TLV hex on the right.
 
 The tool **always applies the matching extension** (even if you type `out.txt` while JSON is selected, the file is written as `out.json`).
 
@@ -66,6 +70,7 @@ eSIM_DER_parsing/
 │           ├── decoder.go / encoder.go / generator.go / parser.go
 │           ├── json_export.go
 │           ├── tlv_dump.go      ← hierarchical TLV hex dump
+│           ├── annex_c.go       ← Annex C ASN.1 | DER TLV side-by-side
 │           └── asn1/            ← BER TLV parser
 │
 └── samples/

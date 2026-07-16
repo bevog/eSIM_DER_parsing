@@ -21,13 +21,18 @@ html, body {
 }
 
 .app {
-  width: min(1100px, 96vw);
+  width: min(1400px, 98vw);
   margin: 0 auto;
   padding: clamp(12px, 2vw, 28px);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* When Annex C dual panes are visible, use almost full width */
+.app.annex-wide {
+  width: min(1600px, 99vw);
 }
 
 header {
@@ -169,6 +174,102 @@ footer {
   font-size: 0.8rem;
   text-align: center;
   padding-bottom: 8px;
+}
+
+/* Annex C dual-pane (ASN.1 | DER TLV) */
+.annex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 320px;
+}
+
+.annex-card[hidden] {
+  display: none !important;
+}
+
+.annex-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.annex-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: #c9d6ea;
+}
+
+.annex-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.opt.inline {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+button.small {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.annex-panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-height: 360px;
+  flex: 1;
+}
+
+.annex-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0a0e14;
+}
+
+.pane-title {
+  background: #152033;
+  color: #9ec1ff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+
+.pane-body {
+  flex: 1;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  white-space: pre;
+  word-break: normal;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #d6e2f2;
+  max-height: min(55vh, 640px);
+  min-height: 280px;
+}
+
+@media (max-width: 900px) {
+  .annex-panes {
+    grid-template-columns: 1fr;
+  }
+  .pane-body {
+    max-height: 35vh;
+    min-height: 180px;
+  }
 }
 
 @media (max-width: 640px) {

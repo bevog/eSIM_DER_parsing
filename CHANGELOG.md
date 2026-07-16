@@ -10,13 +10,27 @@ Versioning for the converter tool: `MAJOR.MINOR.PATCH` (see `VERSION`).
 
 ## [Unreleased]
 
-### Fixed
-- Exhaustive TLV expansion: short constructed tags (e.g. `a5 10`) no longer compacted onto one line
-
-
 ### Planned / ideas
 
 - (add items here before cutting a release)
+
+---
+
+## [2.2.0] — 2026-07-16
+
+### Added
+
+- **Annex C side-by-side view** (`-format annex`)
+  - Left: ASN.1 Value Notation; right: hierarchical DER TLV encoding (per Profile Element)
+  - Layout aligned with TCA *Profile Interoperability Technical Specification* Annex C
+  - Export file: monospaced dual columns → **`.annex.txt`**
+  - UI: dual scrollable panes with optional sync-scroll after convert
+  - Engine: `esim.BuildAnnexCDocument` / `FormatAnnexCSideBySide` (2-space TLV indent for Annex C)
+
+### Fixed
+
+- Exhaustive TLV expansion: short constructed tags (e.g. `a5 10`) no longer compacted onto one line
+- `FormatTLVHexDumpIndent` for configurable nest indent (4-space FAE default; 2-space Annex C)
 
 ---
 

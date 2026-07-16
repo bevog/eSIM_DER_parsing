@@ -8,9 +8,16 @@
   const btnOpenOut = document.getElementById("btnOpenOut");
   const modeHint = document.getElementById("modeHint");
   const formatCard = document.getElementById("formatCard");
+  const annexCard = document.getElementById("annexCard");
+  const asn1Pane = document.getElementById("asn1Pane");
+  const tlvPane = document.getElementById("tlvPane");
+  const syncScroll = document.getElementById("syncScroll");
+  const btnHideAnnex = document.getElementById("btnHideAnnex");
+  const appRoot = document.querySelector(".app");
 
   let lastOutput = "";
   let uploadedName = "";
+  let scrollSyncing = false;
 
   function appendLog(t) {
     logEl.textContent += t.endsWith("\n") ? t : t + "\n";
@@ -21,6 +28,47 @@
     const el = document.querySelector(`input[name="${name}"]:checked`);
     return el ? el.value : "";
   }
+
+  function hideAnnexPanes() {
+    annexCard.hidden = true;
+    asn1Pane.textContent = "";
+    tlvPane.textContent = "";
+    if (appRoot) appRoot.classList.remove("annex-wide");
+  }
+
+  function showAnnexPanes(asn1, tlv) {
+    asn1Pane.textContent = asn1 || "";
+    tlvPane.textContent = tlv || "";
+    annexCard.hidden = false;
+    if (appRoot) appRoot.classList.add("annex-wide");
+    asn1Pane.scrollTop = 0;
+    tlvPane.scrollTop = 0;
+  }
+
+  function onPaneScroll(source, target) {
+    if (!syncScroll.checked || scrollSyncing) return;
+    scrollSyncing = true;
+    const maxS = source.scrollHeight - source.clientHeight;
+    const maxT = target.scrollHeight - target.clientHeight;
+    if (maxS > 0 && maxT > 0) {
+      target.scrollTop = (source.scrollTop / maxS) * maxT;
+    } else {
+      target.scrollTop = source.scrollTop;
+    }
+    // also sync horizontal when useful
+    const maxSX = source.scrollWidth - source.clientWidth;
+    const maxTX = target.scrollWidth - target.clientWidth;
+    if (maxSX > 0 && maxTX > 0) {
+      target.scrollLeft = (source.scrollLeft / maxSX) * maxTX;
+    }
+    requestAnimationFrame(() => {
+      scrollSyncing = false;
+    });
+  }
+
+  asn1Pane.addEventListener("scroll", () => onPaneScroll(asn1Pane, tlvPane));
+  tlvPane.addEventListener("scroll", () => onPaneScroll(tlvPane, asn1Pane));
+  btnHideAnnex.addEventListener("click", hideAnnexPanes);
 
   function refreshHints() {
     const mode = selected("mode");
@@ -35,14 +83,18 @@
           ? "DER or PEM → full JSON (summary + every PE + embedded ASN.1 Value Notation)"
           : format === "tlv"
             ? "DER or PEM → hierarchical TLV hex dump (FAE: inspect tag/length/value structure)"
-            : "DER or PEM → full ASN.1 Value Notation text (.txt)",
+            : format === "annex"
+              ? "DER or PEM → Annex C side-by-side (ASN.1 Value Notation | DER TLV), dual panes + .annex.txt"
+              : "DER or PEM → full ASN.1 Value Notation text (.txt)",
       compile: "ASN.1 text → binary DER profile package",
       decode:
         format === "json"
           ? "DER or PEM → full JSON document (same rich export)"
           : format === "tlv"
             ? "DER or PEM → hierarchical TLV hex dump (structure view)"
-            : "DER or PEM → human-readable decode summary text",
+            : format === "annex"
+              ? "DER or PEM → Annex C dual-column view (ASN.1 | TLV)"
+              : "DER or PEM → human-readable decode summary text",
     };
     modeHint.textContent = hints[mode] || "";
   }
@@ -52,21 +104,17 @@
     if (!input) return;
     const mode = selected("mode");
     const format = mode === "compile" ? "text" : selected("format");
-    const extMap = {
-      compile: ".der",
-      text: ".txt",
-      json: ".json",
-      tlv: ".tlv",
-    };
     let ext = ".txt";
     if (mode === "compile") ext = ".der";
     else if (format === "json") ext = ".json";
     else if (format === "tlv") ext = ".tlv";
+    else if (format === "annex") ext = ".annex.txt";
     else ext = ".txt";
 
     // basename without known suffixes
     let name = input.replace(/^.*[\\/]/, "");
     name = name.replace(/\.rename2der$/i, "");
+    name = name.replace(/\.annex\.txt$/i, "");
     name = name.replace(/\.(der|pem|bin|txt|json|tlv|asn1|asn|cer)$/i, "");
     name = name.replace(/(_decode|_tlv)$/i, "");
     const dir = input.replace(/[\\/][^\\/]*$/, "");
@@ -98,6 +146,7 @@
       inputPath.value = f.path;
       uploadedName = "";
       appendLog(`Selected path: ${f.path}\n`);
+      suggestOutputPath();
       return;
     }
     // Upload to local engine temp storage
@@ -114,6 +163,7 @@
       inputPath.value = data.path;
       uploadedName = f.name;
       appendLog(`Stored as: ${data.path}\n`);
+      suggestOutputPath();
     } catch (e) {
       appendLog("Upload error: " + e + "\n");
     }
@@ -152,6 +202,7 @@
       return;
     }
     btnConvert.disabled = true;
+    hideAnnexPanes();
     appendLog("\n" + "=".repeat(56) + "\nConverting…\n");
     try {
       const res = await fetch("/api/convert", {
@@ -161,7 +212,13 @@
       });
       const data = await res.json();
       if (data.log) appendLog(data.log);
-      if (data.preview) {
+      if (data.viewMode === "annex" && (data.asn1Pane || data.tlvPane)) {
+        showAnnexPanes(data.asn1Pane, data.tlvPane);
+        appendLog(
+          "Annex C dual panes shown below (ASN.1 Format | DER TLV encoding).\n" +
+            "Full monospaced side-by-side file was also written to disk.\n"
+        );
+      } else if (data.preview) {
         appendLog("\n--- preview ---\n");
         appendLog(data.preview);
         appendLog("\n--- end preview ---\n");
@@ -191,7 +248,7 @@
         `eSIM Profile Converter v${info.version}\n` +
           `Integrated engine: ${info.engine}\n` +
           `Screen-friendly responsive UI (uses full browser window).\n\n` +
-          `Tip: JSON export includes every PE + full ASN.1 text for DER cross-check.\n`
+          `Tip: choose “Annex C side-by-side” to view ASN.1 Value Notation and DER TLV hex like TCA Annex C.\n`
       );
     })
     .catch(() => appendLog("Ready.\n"));
