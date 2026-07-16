@@ -15,8 +15,8 @@ import (
 //   - Tag field: space-separated hex octets (multi-byte long tags)
 //   - Length field: continuous hex (e.g. "819f", "01")
 //   - Primitive / opaque value: continuous hex after length
-//   - Constructed: expand children when value fully re-parses; else dump value as opaque
-//   - Short constructed (value ≤ 16 bytes) at depth ≥ 1 may be compacted on one line
+//   - Constructed: always expand children exhaustively when value fully re-parses
+//   - No size-based compacting of nested constructed TLVs (FAE needs every tag visible)
 func FormatTLVHexDump(data []byte) string {
 	if len(data) == 0 {
 		return ""
@@ -61,20 +61,11 @@ func dumpTLVs(data []byte, depth int, sb *strings.Builder) {
 		expand := isConstructed && canExpandChildren(value)
 
 		if expand {
-			// Compact short constructed TLVs (except top level) like reference "a2 0c a10a…"
-			if depth >= 1 && len(value) <= 16 {
-				sb.WriteString(head)
-				if len(value) > 0 {
-					sb.WriteByte(' ')
-					sb.WriteString(formatValueHex(value))
-				}
-				sb.WriteByte('\n')
-			} else {
-				sb.WriteString(head)
-				sb.WriteByte('\n')
-				if len(value) > 0 {
-					dumpTLVs(value, depth+1, sb)
-				}
+			// Exhaustive expansion: every nested TLV on its own indented line
+			sb.WriteString(head)
+			sb.WriteByte('\n')
+			if len(value) > 0 {
+				dumpTLVs(value, depth+1, sb)
 			}
 		} else {
 			// Primitive or opaque constructed value

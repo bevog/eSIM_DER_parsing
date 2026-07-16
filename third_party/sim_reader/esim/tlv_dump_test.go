@@ -17,9 +17,44 @@ func TestFormatTLVHexDump_Synthetic(t *testing.T) {
 	if !strings.Contains(out, "80 01 02") {
 		t.Fatalf("missing primitive line:\n%s", out)
 	}
-	// Constructed a1 with short value may compact or expand
-	if !strings.Contains(out, "a1 04") {
-		t.Fatalf("missing constructed tag:\n%s", out)
+	// Short constructed must expand exhaustively (not compact one-liner)
+	if !strings.Contains(out, "a1 04\n") {
+		t.Fatalf("constructed tag should be on its own line:\n%s", out)
+	}
+	if strings.Contains(out, "a1 04 81008200") {
+		t.Fatalf("must not compact short constructed TLV:\n%s", out)
+	}
+	if !strings.Contains(out, "    81 00") || !strings.Contains(out, "    82 00") {
+		t.Fatalf("children must be indented under a1:\n%s", out)
+	}
+}
+
+func TestFormatTLVHexDump_ExhaustiveA5Services(t *testing.T) {
+	// a5 10 + eight empty NULL services (81..97 00) — the FAE bug case
+	data := []byte{
+		0xa5, 0x10,
+		0x81, 0x00, 0x82, 0x00, 0x83, 0x00, 0x91, 0x00,
+		0x92, 0x00, 0x95, 0x00, 0x96, 0x00, 0x97, 0x00,
+	}
+	out := FormatTLVHexDump(data)
+	if strings.Contains(out, "a5 10 81") {
+		t.Fatalf("a5 must not be compacted:\n%s", out)
+	}
+	want := []string{
+		"a5 10\n",
+		"    81 00\n",
+		"    82 00\n",
+		"    83 00\n",
+		"    91 00\n",
+		"    92 00\n",
+		"    95 00\n",
+		"    96 00\n",
+		"    97 00\n",
+	}
+	for _, w := range want {
+		if !strings.Contains(out, w) {
+			t.Errorf("missing %q in:\n%s", strings.TrimSpace(w), out)
+		}
 	}
 }
 
@@ -65,11 +100,16 @@ func TestFormatTLVHexDump_TS48Header(t *testing.T) {
 		"82 1f 47534d41", // "GSMA…"
 		"83 0a 89000123456789012341",
 		"a5 10",
+		"    81 00", // mandatory services expanded under a5
+		"    97 00",
 	}
 	for _, c := range checks {
 		if !strings.Contains(joined, c) {
 			t.Errorf("dump missing expected fragment %q", c)
 		}
+	}
+	if strings.Contains(joined, "a5 10 81008200") {
+		t.Error("a5 mandatory-services must expand exhaustively, not compact")
 	}
 	// Should dump more than just the first PE (package has many top-level TLVs)
 	topLevel := 0

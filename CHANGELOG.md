@@ -10,6 +10,10 @@ Versioning for the converter tool: `MAJOR.MINOR.PATCH` (see `VERSION`).
 
 ## [Unreleased]
 
+### Fixed
+- Exhaustive TLV expansion: short constructed tags (e.g. `a5 10`) no longer compacted onto one line
+
+
 ### Planned / ideas
 
 - (add items here before cutting a release)
