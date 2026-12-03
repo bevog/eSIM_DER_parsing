@@ -41,15 +41,18 @@ No Python. SAIP/eUICC profile engine is linked inside this program.
 Opens a local browser UI for conversion.
 
 Input:  DER, PEM, .rename2der, ASN.1 Value Notation text
-Output: Text (Value Notation), full JSON, TLV hex dump (FAE), DER
+Output: Text (Value Notation), full JSON, TLV hex dump (FAE), Annex C, DER
 
 CLI:
   eSIM_Profile_Converter.exe -cli -i profile.der -o out.txt -mode export -format text
   eSIM_Profile_Converter.exe -cli -i profile.der -o out.json -mode export -format json
-  eSIM_Profile_Converter.exe -cli -i profile.der -o out_tlv.txt -mode export -format tlv
+  eSIM_Profile_Converter.exe -cli -i profile.der -o out.tlv -mode export -format tlv
+  eSIM_Profile_Converter.exe -cli -i profile.der -o out.annex.txt -mode export -format annex
   eSIM_Profile_Converter.exe -cli -i profile.txt -o out.der -mode compile
 
 Samples: samples\
+
+Linux/macOS: ./build.sh   (or TARGET=windows ./build.sh for cross-EXE)
 "@ | Set-Content (Join-Path $Portable "README.txt") -Encoding UTF8
 
     Write-Host ""

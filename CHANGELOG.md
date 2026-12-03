@@ -16,6 +16,25 @@ Versioning for the converter tool: `MAJOR.MINOR.PATCH` (see `VERSION`).
 
 ---
 
+## [2.3.0] — 2026-12-03
+
+### Added
+
+- **Drag-and-drop** input on the converter UI (drop zone + whole-window drop)
+- Status pill (ready / busy / ok / error) and live footer version from `/api/info`
+- Copy actions for log + Annex C ASN.1 / TLV panes
+- Keyboard shortcut: **Ctrl/⌘+Enter** to convert
+- Wire **startup drag-drop argv** (`startupInput`) into the UI path field
+- `build.sh` for native Linux/macOS builds and `TARGET=windows` cross-EXE
+- App package tests: extension helpers, TLV/Annex export, text↔DER round-trip on sample
+
+### Fixed
+
+- Linux / `CGO_ENABLED=0` builds no longer fail linking `libpcsclite`: PC/SC `card.Reader` uses a stub when CGO is off (Windows still uses real PC/SC)
+- Maintainer docs still pointed at pre-standalone `tools/profile_converter_gui` paths — updated to `app/` + `third_party/sim_reader`
+
+---
+
 ## [2.2.2] — 2026-07-16
 
 ### Fixed
@@ -103,9 +122,9 @@ Versioning for the converter tool: `MAJOR.MINOR.PATCH` (see `VERSION`).
 
 ## How to add a new revision
 
-1. Edit code under `tools/profile_converter_gui/app/` and/or `tools/sim_reader/esim/`.  
+1. Edit code under `app/` and/or `third_party/sim_reader/esim/`.  
 2. Bump `VERSION` and `app/main.go` `appVersion` (keep them in sync).  
 3. Add a dated section under `[Unreleased]` then rename to `[x.y.z] — YYYY-MM-DD`.  
-4. Rebuild: `tools/profile_converter_gui/build_exe.ps1`.  
-5. Smoke-test CLI convert on `TS48 V7.0 eSIM_GTP_SAIP2.3/*`.  
+4. Rebuild: `.\build.ps1` (Windows) or `./build.sh` (Linux/macOS; `TARGET=windows ./build.sh` for EXE).  
+5. Smoke-test CLI convert on `samples/` (and optional TS.48 tree).  
 6. Commit with message referencing the changelog version.

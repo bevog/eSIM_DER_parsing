@@ -1,3 +1,5 @@
+//go:build cgo || windows
+
 // Package card provides PC/SC smart card reader functionality
 package card
 

@@ -7,13 +7,16 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot">
     <header>
       <div>
         <h1>eSIM Profile Converter</h1>
         <p class="sub">Integrated SAIP engine · no Python · no external sim_reader</p>
       </div>
-      <div class="badge" id="engineBadge">Engine: integrated</div>
+      <div class="header-meta">
+        <div class="badge" id="engineBadge">Engine: integrated</div>
+        <div class="status" id="statusPill" data-state="idle">Ready</div>
+      </div>
     </header>
 
     <section class="card">
@@ -33,23 +36,25 @@
       <p class="hint">Annex C view matches TCA Profile Interoperability TS Annex C: left column ASN.1 Value Notation, right column hierarchical DER TLV hex (per Profile Element). Also shown dual-pane below after convert.</p>
     </section>
 
-    <section class="card">
+    <section class="card" id="filesCard">
       <h2>3. Files</h2>
-      <div class="row">
-        <label>Input path</label>
-        <input id="inputPath" type="text" placeholder="C:\path\to\profile.der | .pem | .rename2der | .txt" />
-      </div>
-      <div class="row file-row">
-        <input id="filePick" type="file"
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Drop a profile file here or click to browse">
+        <div class="drop-title">Drop a profile here</div>
+        <div class="drop-sub">DER · PEM · .rename2der · ASN.1 text — or click to browse</div>
+        <input id="filePick" type="file" hidden
           accept=".der,.pem,.rename2der,.bin,.cer,.txt,.asn1,.asn,application/pkcs7-mime,application/x-x509-ca-cert,application/octet-stream,text/plain" />
-        <span class="hint">Supported binary inputs: <strong>DER</strong> (.der, .rename2der, .bin) and <strong>PEM</strong> (.pem, or base64 PEM body). Also ASN.1 text for compile.</span>
       </div>
       <div class="row">
-        <label>Output path</label>
-        <input id="outputPath" type="text" placeholder="Auto if empty" />
+        <label for="inputPath">Input path</label>
+        <input id="inputPath" type="text" placeholder="C:\path\to\profile.der | .pem | .rename2der | .txt" autocomplete="off" />
+      </div>
+      <div class="row">
+        <label for="outputPath">Output path</label>
+        <input id="outputPath" type="text" placeholder="Auto if empty" autocomplete="off" />
       </div>
       <label class="opt"><input type="checkbox" id="verbose" /> Verbose decode (text mode only)</label>
       <label class="opt"><input type="checkbox" id="openAfter" checked /> Reveal output folder when done</label>
+      <p class="hint">Shortcut: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>⌘</kbd>+<kbd>Enter</kbd>) to convert.</p>
     </section>
 
     <section class="actions">
@@ -64,6 +69,8 @@
         <div class="annex-actions">
           <label class="opt inline"><input type="checkbox" id="syncScroll" checked /> Sync scroll</label>
           <label class="opt inline"><input type="checkbox" id="showLineNums" /> Line numbers</label>
+          <button type="button" id="btnCopyAsn1" class="ghost small">Copy ASN.1</button>
+          <button type="button" id="btnCopyTlv" class="ghost small">Copy TLV</button>
           <button type="button" id="btnHideAnnex" class="ghost small">Hide panes</button>
         </div>
       </div>
@@ -81,11 +88,14 @@
     </section>
 
     <section class="card log-card">
-      <h2>Log / preview</h2>
+      <div class="log-header">
+        <h2>Log / preview</h2>
+        <button type="button" id="btnCopyLog" class="ghost small">Copy log</button>
+      </div>
       <pre id="log"></pre>
     </section>
 
-    <footer>v2.2 · GSMA TS.48 / TCA eUICC Profile Package (SAIP) · Annex C dual view</footer>
+    <footer id="appFooter">GSMA TS.48 / TCA eUICC Profile Package (SAIP) · Annex C dual view</footer>
   </div>
   <script src="/static/app.js"></script>
 </body>

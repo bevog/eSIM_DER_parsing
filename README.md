@@ -50,7 +50,7 @@ The tool **always applies the matching extension** (even if you type `out.txt` w
 eSIM_DER_parsing/
 ├── eSIM_Profile_Converter.exe   ← run this (after build)
 ├── Launch.bat
-├── build.ps1                    ← rebuild EXE
+├── build.ps1 / build.sh         ← rebuild binary (Windows / Unix)
 ├── README.md
 ├── NOTICE.md                    ← copyright / third-party sources
 ├── LICENSE
@@ -61,6 +61,7 @@ eSIM_DER_parsing/
 ├── app/                         ← ★ Converter UI + CLI (Go)
 │   ├── main.go
 │   ├── engine.go                ← DER/PEM load, convert, TLV path
+│   ├── engine_test.go           ← CLI/engine smoke tests
 │   ├── go.mod                   ← replace → third_party/sim_reader
 │   └── web/                     ← browser UI (embedded)
 │
@@ -84,15 +85,27 @@ Optional GSMA materials may also live in this folder if you copied the full TS.4
 
 Requirements: [Go](https://go.dev/dl/) 1.21+
 
+**Windows**
+
 ```powershell
-cd F:\git_projects\eSIM_DER_parsing
 powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+**Linux / macOS**
+
+```bash
+chmod +x build.sh
+./build.sh
+# Cross-build Windows EXE:
+TARGET=windows ./build.sh
 ```
 
 Produces:
 
-- `dist\eSIM_Profile_Converter.exe`
-- `eSIM_Profile_Converter.exe` (repo root copy)
+- `dist/eSIM_Profile_Converter` (or `.exe`)
+- same name at repo root for convenience
+
+`CGO_ENABLED=0` is the default: profile convert/export works without `libpcsclite`. Live PC/SC card I/O still needs CGO + PC/SC on non-Windows hosts.
 
 ## Copyright and sources
 
